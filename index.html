@@ -58,6 +58,17 @@ img{display:block}
 .btn.cta svg,.btn.cta-out svg{width:20px;height:20px}
 .btn.cta-out{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff40;font:600 17px 'Oswald',sans-serif;letter-spacing:.1em;text-transform:uppercase;border-radius:14px;height:58px;width:100%}
 .btn.wa-soft{background:#25d36618;color:#128c4a}
+/* acesso do dono */
+.poster.sm{height:330px}
+.poster.sm .kick{margin-top:64px;font-size:28px}
+.poster.sm .emblem{width:150px;height:150px;margin-bottom:26px;font-size:52px}
+.poster.sm:after{height:150px;bottom:-84px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#ffffff12;border-radius:14px;padding:4px;margin-top:4px}
+.seg button{height:44px;border-radius:11px;font-weight:700;font-size:14px;color:#ffffffa6}
+.seg button.on{background:var(--accent);color:var(--ink)}
+.pwbtn{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#ffffffa6}
+.forgot{align-self:flex-end;margin-top:10px;font-size:13px;font-weight:600;color:var(--accent)}
+.err{color:#ff9384;font-size:13px;font-weight:600;margin-top:12px;text-align:center}
 @media(min-width:720px){
   body{padding:28px 16px}
   #app{border-radius:40px;min-height:calc(100dvh - 56px);box-shadow:0 30px 80px -30px #0000004d}
@@ -527,14 +538,15 @@ function me(text){S.chat.push({from:'me',text,t:Date.now()});save()}
 
 /* ============ ROTEAMENTO ============ */
 let R={v:'entry'}, B=null, SD=null;
-function go(v){ if(location.hash==='#'+v) render(); else location.hash=v; }
+function go(v){ if(location.hash==='#'+v){const [a,b]=v.split('/');R={v:a,arg:b};render()} else location.hash=v; }
 window.addEventListener('hashchange',()=>{const [v,a]=location.hash.slice(1).split('/');R={v:v||'entry',arg:a};render();window.scrollTo(0,0)});
 const needsUser = v => ['home','appts','club','card','book','done','svc'].includes(v);
 
 function render(){
   if(needsUser(R.v) && !S.user) R={v:'login'};
+  if((R.v==='owner'||R.v==='chat') && !S.owner) R={v:'dono',next:R.v==='chat'?'chat':'owner'+(R.arg?'/'+R.arg:'')};
   if(R.v==='book' && !B) newBooking();
-  const views={entry:vEntry,login:vLogin,otp:vOtp,home:vHome,svc:vSvc,book:vBook,done:vDone,appts:vAppts,club:vClub,card:vCard,chat:vChat,owner:vOwner};
+  const views={entry:vEntry,login:vLogin,otp:vOtp,home:vHome,svc:vSvc,book:vBook,done:vDone,appts:vAppts,club:vClub,card:vCard,chat:vChat,owner:vOwner,dono:vOwnerAuth};
   const app=$('#app');
   app.className = R.v==='owner' ? 'wide' : '';
   app.innerHTML = (views[R.v]||vEntry)();
@@ -576,7 +588,8 @@ function vLogin(){
   </section>`;
 }
 function maskPhone(v){v=v.replace(/\D/g,'').slice(0,11);if(v.length<=2)return v;if(v.length<=7)return `(${v.slice(0,2)}) ${v.slice(2)}`;return `(${v.slice(0,2)}) ${v.slice(2,3)} ${v.slice(3,7)}-${v.slice(7)}`}
-document.addEventListener('input',e=>{if(e.target.id==='fPhone') e.target.value=maskPhone(e.target.value)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.field input')){const b=document.querySelector('[data-a=ownerLogin],[data-a=ownerRegister],[data-a=sendCode]');b&&b.click()}});
+document.addEventListener('input',e=>{if(e.target.id==='fPhone'||e.target.id==='oPhone') e.target.value=maskPhone(e.target.value)});
 function vOtp(){
   return `<div class="top"><button class="iconbtn" data-a="go" data-v="login">${ic('back')}</button></div>
   <section class="pad fade-in" style="margin-top:30px;text-align:center">
@@ -853,13 +866,50 @@ function stats(){
   const base = TID==='mk'?17800:21400;
   return {subs,mrr,month:base+mrr,ticket:Math.round(svc('combo').price*.82),noShow:3.1,noShowBefore:14.2,saved:Math.round(base*.11)};
 }
+/* --- Acesso do dono: entrar / cadastrar barbearia --- */
+let OA={tab:'entrar',err:'',pw:false,f:{}};
+const readOA = () => Object.fromEntries(['oShop','oName','oPhone','oEmail','oUser','oPass'].map(k=>[k,$('#'+k)?.value.trim()]).filter(([,v])=>v!==undefined));
+function finishOwnerAuth(){const nx=R.next||'owner'; OA={tab:'entrar',err:'',pw:false,f:{}}; save(); go(nx)}
+function vOwnerAuth(){
+  const reg=OA.tab==='cadastro', f=OA.f;
+  const field=(id,label,ph,type='text',extra='')=>`<label class="field"><span>${label}</span><input id="${id}" type="${type}" placeholder="${ph}" value="${esc(f[id]||'')}" ${extra}></label>`;
+  const pw=`<label class="field" style="position:relative"><span>Senha</span><input id="oPass" type="${OA.pw?'text':'password'}" placeholder="${reg?'Mínimo 6 caracteres':'Sua senha'}" value="${esc(f.oPass||'')}" autocomplete="${reg?'new-password':'current-password'}" style="padding-right:56px">
+    <button type="button" class="pwbtn" data-a="togglePw" aria-label="${OA.pw?'Esconder':'Mostrar'} senha">${ic('eye')}</button></label>`;
+  return `<div class="auth fade-in">
+    <div class="poster sm">
+      <button class="iconbtn back" data-a="go" data-v="entry" aria-label="Voltar">${ic('back')}</button>
+      <span class="swoosh"></span><span class="swoosh two"></span><span class="swoosh three"></span>
+      <p class="kick">Área do dono</p>
+      <p class="sub">Painel da barbearia</p>
+      <div class="emblem">${T.logo?`<img src="${T.logo}" alt="${esc(T.name)}">`:T.short}</div>
+    </div>
+    <div class="authbody">
+      <div class="seg" role="tablist">
+        <button role="tab" class="${reg?'':'on'}" data-a="ownerTab" data-v="entrar">Entrar</button>
+        <button role="tab" class="${reg?'on':''}" data-a="ownerTab" data-v="cadastro">Cadastrar barbearia</button>
+      </div>
+      ${reg
+        ? `${field('oShop','Nome da barbearia','Ex.: MK Barbearia')}
+           ${field('oName','Seu nome','Como você se chama?','text','autocomplete="name"')}
+           ${field('oPhone','WhatsApp','(19) 9 0000-0000','tel','inputmode="tel" autocomplete="tel"')}
+           ${field('oEmail','E-mail','voce@email.com','email','autocomplete="email"')}
+           ${pw}`
+        : `${field('oUser','E-mail ou WhatsApp','voce@email.com','text','autocomplete="username"')}
+           ${pw}
+           <button type="button" class="forgot" data-a="forgotPw">Esqueci minha senha</button>`}
+      ${OA.err?`<p class="err" role="alert">${OA.err}</p>`:''}
+      <button class="btn cta" style="margin-top:20px" data-a="${reg?'ownerRegister':'ownerLogin'}">${reg?'Criar conta grátis':'Entrar no painel'}</button>
+      <p class="tiny" style="margin-top:14px;text-align:center;color:#ffffff73">${reg?'14 dias grátis. Sem cartão de crédito. Sua barbearia ganha um link próprio de agendamento.':'Demonstração: qualquer e-mail e senha com 6+ caracteres entram.'}</p>
+    </div>
+  </div>`;
+}
 function vOwner(){
   const tab=R.arg||'hoje';
   const tabs=[['hoje','cal','Hoje'],['clientes','users','Clientes'],['financeiro','money','Financeiro'],['ajustes','gear','Ajustes']];
   const body={hoje:oToday,clientes:oClients,financeiro:oFin,ajustes:oSettings}[tab]();
   const d=new Date();
   return `<div class="otop"><div class="row"><div class="logo">${T.short}</div><div><p class="small muted">Painel do dono · ${DOW[d.getDay()]}, ${d.getDate()} de ${MON[d.getMonth()]}</p><h1 class="h1" style="font-size:24px">${esc(T.name)}</h1></div></div>
-    <div class="row" style="flex-wrap:wrap"><span class="linkbox">${ic('link')} cadeira.app/${TID}</span><button class="btn primary sm" data-a="go" data-v="entry">Ver app do cliente</button></div></div>
+    <div class="row" style="flex-wrap:wrap"><span class="linkbox">${ic('link')} cadeira.app/${TID}</span><button class="btn primary sm" data-a="go" data-v="entry">Ver app do cliente</button><button class="btn ghost sm" data-a="ownerLogout" title="Sair do painel">${ic('logout')} Sair</button></div></div>
   <div class="tabs">${tabs.map(([v,i,l])=>`<button class="${tab===v?'on':''}" data-a="go" data-v="owner/${v}">${ic(i)}${l}</button>`).join('')}</div>
   <div class="ogrid fade-in">${body}</div>`;
 }
@@ -1101,6 +1151,29 @@ const A={
     S.contacted.push(...L.map(c=>c.n)); save(); render(); push('Campanha enviada',`${L.length} mensagens personalizadas na fila do WhatsApp.`)},
   toggleSet(k){S.settings[k]=!S.settings[k];save();render()},
   color(c){S.accent=c;save();applyTheme();render()},
+  ownerTab(t){OA.f={...OA.f,...readOA()};OA.tab=t;OA.err='';render()},
+  togglePw(){OA.f={...OA.f,...readOA()};OA.pw=!OA.pw;render();$('#oPass')?.focus()},
+  forgotPw(){const u=($('#oUser')?.value||'').trim();
+    if(!u){OA.err='Digite seu e-mail ou WhatsApp para recuperar a senha.';OA.f={...OA.f,...readOA()};render();return}
+    push(T.name,`Enviamos um link para criar uma nova senha em ${u}.`)},
+  ownerLogin(){
+    const f=readOA(); OA.f={...OA.f,...f};
+    if(!f.oUser){OA.err='Informe seu e-mail ou WhatsApp.';render();return}
+    if((f.oPass||'').length<6){OA.err='Senha incorreta. Ela tem pelo menos 6 caracteres.';render();return}
+    S.owner={name:T.barbers[0].name,login:f.oUser}; finishOwnerAuth();
+  },
+  ownerRegister(){
+    const f=readOA(); OA.f={...OA.f,...f};
+    const miss=[['oShop','o nome da barbearia'],['oName','seu nome'],['oPhone','o WhatsApp'],['oEmail','o e-mail']].find(([k])=>!f[k]);
+    if(miss){OA.err=`Preencha ${miss[1]}.`;render();return}
+    if(f.oPhone.replace(/\D/g,'').length<10){OA.err='WhatsApp incompleto. Use DDD + número.';render();return}
+    if(!/^\S+@\S+\.\S+$/.test(f.oEmail)){OA.err='E-mail inválido.';render();return}
+    if((f.oPass||'').length<6){OA.err='A senha precisa ter pelo menos 6 caracteres.';render();return}
+    const slug=f.oShop.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    S.owner={name:f.oName.split(' ')[0],login:f.oEmail,shop:f.oShop};
+    finishOwnerAuth(); push('Conta criada! 🎉',`Seu link de agendamento: cadeira.app/${slug}. Teste grátis por 14 dias.`);
+  },
+  ownerLogout(){S.owner=null;save();OA={tab:'entrar',err:'',pw:false,f:{}};go('entry')},
   resetDemo(){localStorage.removeItem(KEY);S=fresh();applyTheme();B=null;SD=null;go('entry')},
 };
 document.addEventListener('click',e=>{
