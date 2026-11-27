@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5f1">
+<title>MK Barbearia · Agendamento</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Agende seu horário na MK Barbearia em 3 toques. Lembretes no WhatsApp, mensalista e cartão fidelidade.">
+<meta property="og:title" content="MK Barbearia · Agendamento online">
+<meta property="og:description" content="Agende seu horário em 3 toques. Lembrete no WhatsApp e 10º corte grátis.">
+<meta property="og:image" content="assets/mk-logo.jpg">
+<link rel="icon" href="assets/mk-logo.jpg">
+<link rel="apple-touch-icon" href="assets/mk-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#e8e6e0;--bg:#f6f5f1;--card:#ffffff;--soft:#f0eee9;--line:#ebe8e1;
+  --text:#151515;--muted:#8b877e;--dark:#151515;--accent:#c8a165;--ink:#151515;
+  --ok:#2f9e6b;--warn:#c98a12;--bad:#d2473a;--wa:#25d366;--r:22px;
+  --sh:0 1px 2px #0000000a,0 10px 28px -14px #0000001f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--page);color:var(--text);font:15px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+img{display:block}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;padding-bottom:120px;overflow-x:hidden}
+#app.wide{max-width:1140px;padding-bottom:40px}
+#app:has(.entry),#app:has(.chat:first-child),#app:has(.svc),#app:has(.auth){padding-bottom:0}
+
+/* login estilo pôster */
+.auth{min-height:100dvh;display:flex;flex-direction:column;background:var(--dark);color:#fff}
+@media(min-width:720px){.auth{min-height:calc(100dvh - 56px)}}
+.poster{position:relative;background:var(--accent);color:var(--ink);height:470px;flex:none;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center}
+.poster .back{position:absolute;top:18px;left:18px;z-index:4;background:#ffffff40;box-shadow:none;color:var(--ink)}
+.poster .kick{position:relative;z-index:2;font:700 31px/1 'Oswald',sans-serif;letter-spacing:.03em;text-transform:uppercase;margin-top:74px;display:flex;align-items:center;gap:12px}
+.poster .kick:before,.poster .kick:after{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.poster .sub{position:relative;z-index:2;font:600 14px 'Oswald',sans-serif;letter-spacing:.34em;text-transform:uppercase;margin-top:8px;padding-left:.34em}
+.swoosh{position:absolute;left:50%;top:66%;width:560px;height:560px;border-radius:50%;transform:translate(-50%,-50%);border:48px solid #ffffff3d;z-index:0}
+.swoosh.two{width:370px;height:370px;border-width:30px;border-color:#ffffff2a}
+.swoosh.three{left:88%;top:8%;width:150px;height:150px;border-width:22px;border-color:#00000014}
+.poster:after{content:"";position:absolute;left:-20%;right:-20%;bottom:-80px;height:170px;background:var(--dark);border-radius:50%;z-index:1}
+.emblem{position:relative;z-index:3;margin-top:auto;margin-bottom:34px;width:236px;height:236px;border-radius:50%;background:#000;box-shadow:0 0 0 8px var(--accent),0 24px 40px -12px #000a;display:grid;place-items:center;overflow:hidden;font:700 80px 'Oswald',sans-serif;color:var(--accent)}
+.emblem img{width:100%;height:100%;object-fit:cover;transform:scale(.94)}
+.authbody{padding:6px 24px 30px;flex:1;display:flex;flex-direction:column;position:relative;z-index:2}
+.authbody .lead{color:#ffffffb3;font-size:14px;text-align:center}
+.auth .field span{color:#ffffff99}
+.auth .field input{background:#ffffff0f;box-shadow:inset 0 0 0 1.5px #ffffff26;color:#fff}
+.auth .field input::placeholder{color:#ffffff59}
+.auth .field input:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.btn.cta{background:var(--accent);color:var(--ink);font:700 19px 'Oswald',sans-serif;letter-spacing:.1em;text-transform:uppercase;border-radius:14px;height:58px;width:100%}
+.sub-dark{font:600 13px 'Oswald',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#ffffff80;text-align:center;margin:26px 0 12px}
+.btn.cta svg,.btn.cta-out svg{width:20px;height:20px}
+.btn.cta-out{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff40;font:600 17px 'Oswald',sans-serif;letter-spacing:.1em;text-transform:uppercase;border-radius:14px;height:58px;width:100%}
+.btn.wa-soft{background:#25d36618;color:#128c4a}
+@media(min-width:720px){
+  body{padding:28px 16px}
+  #app{border-radius:40px;min-height:calc(100dvh - 56px);box-shadow:0 30px 80px -30px #0000004d}
+}
+h1,h2,h3{letter-spacing:-.025em;font-weight:800}
+.h1{font-size:26px;line-height:1.1}
+.h2{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.muted{color:var(--muted)}.tiny{font-size:12px}.small{font-size:13px}
+.pad{padding:0 20px;margin-top:22px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.sec{display:flex;justify-content:space-between;align-items:baseline}
+.sec h2{font-size:18px}
+.sec button{color:var(--accent);font-weight:700;font-size:14px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:999px;font-weight:700;transition:transform .12s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--dark);color:#fff}
+.btn.gold{background:var(--accent);color:var(--ink)}
+.btn.ghost{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.wa{background:var(--wa);color:#04210e}
+.btn.big{height:58px;width:100%;font-size:16px}
+.btn.sm{height:38px;padding:0 16px;font-size:13px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.3;pointer-events:none}
+.btn.split{justify-content:space-between;padding:0 26px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.chip svg{width:14px;height:14px}
+.chip.ok{background:#2f9e6b18;color:var(--ok)}.chip.warn{background:#c98a1218;color:var(--warn)}.chip.bad{background:#d2473a18;color:var(--bad)}
+.chip.acc{background:color-mix(in srgb,var(--accent) 20%,transparent);color:color-mix(in srgb,var(--accent) 55%,#000)}
+.chip.dark{background:var(--dark);color:#fff}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.star{color:var(--accent)}.star svg{fill:currentColor;stroke:none;width:15px;height:15px;vertical-align:-2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 0;gap:12px}
+.iconbtn{width:46px;height:46px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;position:relative;flex:none}
+.iconbtn.glass{background:#ffffffe6;backdrop-filter:blur(8px)}
+.badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--wa);color:#04210e;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--dark);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:14px;letter-spacing:.02em;flex:none}
+
+/* entrada */
+.entry{min-height:100dvh;display:flex;flex-direction:column}
+.entry .cover{position:relative;height:52dvh;min-height:340px;border-radius:0 0 36px 36px;overflow:hidden}
+.entry .cover img{width:100%;height:100%;object-fit:cover}
+.entry .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#000a)}
+.logo.img{background:#000 url(assets/mk-logo.jpg) 50% 36%/250% no-repeat}
+.entry .cover.brand{background:#000;height:auto;min-height:0;aspect-ratio:1/.9}
+.entry .cover.brand img{object-fit:cover;transform:scale(1.06)}
+.entry .cover.brand:after{display:none}
+.entry .cover .logo{position:absolute;left:24px;bottom:22px;z-index:1;width:64px;height:64px;font-size:20px;border:3px solid #fff}
+.entry .body{padding:24px 24px 28px;display:flex;flex-direction:column;flex:1}
+.entry h1{font-size:34px;line-height:1.02}
+.feat{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.entry .stack{display:grid;gap:10px;margin-top:auto;padding-top:24px}
+
+/* início */
+.cats{display:flex;justify-content:space-between;gap:6px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:600;flex:1}
+.cat span{width:60px;height:60px;border-radius:20px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center}
+.cat svg{width:22px;height:22px}
+.promo{background:var(--dark);color:#fff;border-radius:26px;display:grid;grid-template-columns:1.05fr 1fr;gap:12px;padding:20px;overflow:hidden;text-align:left;width:100%}
+.promo .kicker{font-size:12px;font-weight:700;color:var(--accent)}
+.promo .big{font-size:28px;font-weight:800;line-height:1.02;letter-spacing:-.03em;margin:6px 0 4px}
+.promo img{width:100%;height:100%;min-height:150px;object-fit:cover;border-radius:18px}
+.promo .btn{height:40px;padding:0 18px;font-size:14px;margin-top:14px}
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pc{background:var(--card);border-radius:22px;padding:14px;box-shadow:var(--sh);text-align:left;display:flex;flex-direction:column}
+.pc b{font-size:15px}.pc .pr{font-weight:800;margin-top:2px}
+.pc .ph{position:relative;margin-top:auto;padding-top:10px}
+.pc img{width:100%;height:118px;object-fit:cover;border-radius:16px}
+.pc .plus{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center}
+.pc .plus svg{width:16px;height:16px;stroke-width:2.4}
+.pc .meta{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-top:10px}
+.pc .meta svg{width:15px;height:15px}
+.nextc{display:flex;gap:14px;align-items:center}
+.nextc img{width:74px;height:74px;border-radius:18px;object-fit:cover;flex:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.mini-stamps{display:flex;gap:5px;margin-top:12px}
+.mini-stamps i{flex:1;height:7px;border-radius:4px;background:var(--soft)}
+.mini-stamps i.on{background:var(--accent)}
+
+/* nav flutuante */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(398px,calc(100% - 32px));background:var(--dark);border-radius:999px;padding:8px;display:flex;justify-content:space-between;z-index:5;box-shadow:0 14px 30px -10px #0006}
+.nav button{width:52px;height:52px;border-radius:50%;color:#ffffff8c;display:grid;place-items:center;transition:background .2s,color .2s}
+.nav button.on{background:var(--accent);color:var(--ink)}
+.nav svg{width:22px;height:22px}
+@media(min-width:720px){.nav{bottom:44px}.sticky{bottom:28px!important;border-radius:0 0 40px 40px}}
+
+/* detalhe do serviço */
+.svc .hero{position:relative;height:330px;border-radius:0 0 0 0;overflow:hidden}
+.svc .hero img{width:100%;height:100%;object-fit:cover}
+.hbtns{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;z-index:2}
+.hbtns .row{gap:8px}
+.svc .body{position:relative;margin-top:-30px;background:var(--bg);border-radius:30px 30px 0 0;padding:26px 20px 130px}
+.svc h1{font-size:28px}
+.variants{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.var{background:var(--card);border-radius:20px;padding:16px 6px 14px;text-align:center;box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .15s}
+.var .radio{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #c4c0b8;margin:0 auto 10px;transition:box-shadow .15s}
+.var b{display:block;font-size:14px}.var small{color:var(--muted);font-size:12px}
+.var.sel{box-shadow:inset 0 0 0 2px var(--dark)}.var.sel .radio{box-shadow:inset 0 0 0 5.5px var(--dark)}
+.addon{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.addon:last-child{border:0}
+.cbox{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #c4c0b8;display:grid;place-items:center;flex:none;transition:background .15s}
+.cbox svg{width:15px;height:15px;stroke-width:2.8}
+.cbox.on{background:var(--dark);box-shadow:none;color:#fff}
+
+/* agendamento */
+.steps{display:flex;gap:6px;padding:0 20px;margin-top:16px}
+.steps i{flex:1;height:4px;border-radius:2px;background:#dedad2}.steps i.on{background:var(--dark)}
+.line{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.line:last-child{border:0}
+.line img{width:62px;height:62px;border-radius:16px;object-fit:cover;flex:none}
+.line .grow{flex:1;min-width:0}.line b{display:block}
+.opt{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border-radius:20px;text-align:left;margin-top:10px;box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .15s}
+.opt.sel{box-shadow:inset 0 0 0 2px var(--dark)}
+.opt .grow{flex:1}.opt b{display:block}
+.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 20px 8px;scrollbar-width:none;margin-top:14px}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:60px;padding:11px 0;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
+.day small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.day b{font-size:20px;font-weight:800}
+.day.sel{background:var(--dark);color:#fff;box-shadow:none}.day.sel small{color:#ffffffa0}
+.day.off{opacity:.35;pointer-events:none}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.slot{height:46px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700}
+.slot.sel{background:var(--dark);color:#fff;box-shadow:none}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:20px}
+.sticky{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);padding:16px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#f6f5f100,var(--bg) 35%);z-index:5}
+.coupon{display:flex;gap:8px;margin-top:6px}
+.coupon input{flex:1;height:50px;border-radius:999px;border:0;box-shadow:inset 0 0 0 1.5px var(--line);background:var(--card);padding:0 20px;outline:none}
+.coupon input:focus{box-shadow:inset 0 0 0 2px var(--dark)}
+.sum{display:flex;justify-content:space-between;padding:7px 0;color:var(--muted);font-size:14px}
+.sum b{color:var(--text);font-weight:600}
+.sum.total{color:var(--text);font-weight:800;font-size:17px;border-top:1px solid var(--line);margin-top:8px;padding-top:14px}
+.sum.total b{font-weight:800}
+
+/* clube / fidelidade */
+.plan.hot{background:var(--dark);color:#fff}
+.plan.hot .muted{color:#ffffff90}
+.plan .price{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.plan ul{list-style:none;margin:16px 0;display:grid;gap:9px}
+.plan li{display:flex;gap:9px;font-size:14px}
+.plan li svg{color:var(--accent)}
+.loyal{background:var(--dark);color:#fff;border-radius:26px;padding:22px;position:relative;overflow:hidden}
+.loyal:before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%)}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px;position:relative}
+.stamp{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px #ffffff30;display:grid;place-items:center;color:#ffffff60;font-size:13px;font-weight:700}
+.stamp.on{background:var(--accent);box-shadow:none;color:var(--ink)}
+.stamp.gift{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
+
+/* chat (prévia WhatsApp) */
+.chat{min-height:100dvh;display:flex;flex-direction:column;background:#0b141a;color:#e9edef}
+.chat-h{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#1f2c34}
+.chat-h .logo{width:38px;height:38px;font-size:12px}
+.chat-b{flex:1;padding:14px 12px 130px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(#ffffff08 1px,transparent 1px) 0 0/18px 18px}
+.msg{max-width:84%;padding:8px 11px 6px;border-radius:12px;font-size:14px;white-space:pre-line}
+.msg.bot{background:#202c33;align-self:flex-start;border-top-left-radius:3px}
+.msg.me{background:#005c4b;align-self:flex-end;border-top-right-radius:3px}
+.msg time{display:block;text-align:right;font-size:10.5px;color:#ffffff80;margin-top:2px}
+.msg .qr{display:grid;margin:8px -11px -6px;border-top:1px solid #ffffff14}
+.msg .qr button{padding:10px;color:#53bdeb;font-weight:600;font-size:14px;border-top:1px solid #ffffff10}
+.msg .qr button:first-child{border:0}
+.msg .qr button[disabled]{color:#ffffff50}
+.daytag{align-self:center;font-size:11.5px;background:#182229;color:#ffffffa0;padding:4px 10px;border-radius:7px;margin:6px 0}
+.demo{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#111b21;border-top:1px solid #ffffff14;z-index:5}
+.demo .row{flex-wrap:wrap;gap:6px}
+.demo .btn{background:#202c33;color:#e9edef}
+@media(min-width:720px){.demo{bottom:28px;border-radius:0 0 40px 40px}}
+.waprev{border-radius:22px;overflow:hidden;box-shadow:var(--sh)}
+
+/* notificação */
+#push{position:fixed;top:12px;left:50%;transform:translate(-50%,-150%);width:min(410px,calc(100% - 20px));background:#ffffffeb;backdrop-filter:blur(16px);border-radius:22px;padding:12px 14px;display:flex;gap:12px;z-index:50;transition:transform .45s cubic-bezier(.2,.9,.3,1.2);cursor:pointer;box-shadow:0 18px 50px -10px #0004}
+#push.show{transform:translate(-50%,0)}
+#push .wa-ic{width:38px;height:38px;border-radius:11px;background:var(--wa);display:grid;place-items:center;color:#04210e;flex:none}
+#push b{font-size:13px}#push p{font-size:13px;color:#444;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* modal */
+.ov{position:fixed;inset:0;background:#0007;z-index:40;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{width:min(430px,100%);background:var(--bg);border-radius:30px 30px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto;animation:up .3s cubic-bezier(.2,.9,.3,1)}
+@media(min-width:720px){.ov{align-items:center}.sheet{border-radius:30px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+.qrcode{display:grid;grid-template-columns:repeat(25,1fr);width:200px;aspect-ratio:1;margin:18px auto;background:#fff;padding:12px;border-radius:18px;box-shadow:var(--sh)}
+.qrcode i.k{background:#111}
+textarea{width:100%;min-height:130px;background:var(--card);border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:18px;padding:14px;color:var(--text);font:inherit;resize:vertical;outline:none}
+.field{display:block;margin-top:16px}
+.field span{font-size:13px;color:var(--muted);font-weight:700}
+.field input{width:100%;height:56px;margin-top:6px;background:var(--card);border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:18px;padding:0 18px;font-size:17px;outline:none}
+.field input:focus{box-shadow:inset 0 0 0 2px var(--dark)}
+.otp{display:flex;gap:10px;justify-content:center;margin-top:24px}
+.otp div{width:60px;height:68px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;font-size:28px;font-weight:800}
+.otp div.f{box-shadow:inset 0 0 0 2px var(--dark)}
+
+.check{width:88px;height:88px;border-radius:50%;background:var(--dark);color:var(--accent);display:grid;place-items:center;margin:40px auto 18px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.check svg{width:40px;height:40px;stroke-width:2.6}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+
+/* painel do dono */
+.otop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 26px 0;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:18px 26px 0;scrollbar-width:none}
+.tabs button{padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted);white-space:nowrap;display:flex;gap:7px;align-items:center;background:var(--card);box-shadow:var(--sh)}
+.tabs button.on{background:var(--dark);color:#fff}
+.ogrid{display:grid;gap:14px;padding:18px 26px;grid-template-columns:repeat(12,1fr)}
+.ogrid>*{grid-column:span 12}
+@media(min-width:720px){.c3{grid-column:span 3!important}.c4{grid-column:span 4!important}.c5{grid-column:span 5!important}.c6{grid-column:span 6!important}.c7{grid-column:span 7!important}}
+@media(max-width:719px){.c3{grid-column:span 6!important}}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.kpi .d{font-size:12px;margin-top:4px;font-weight:600}
+.kpi.dark{background:var(--dark);color:#fff}.kpi.dark .muted{color:#ffffff90}
+.up{color:var(--ok)}.kpi.dark .up{color:var(--accent)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:16px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars i{width:100%;border-radius:8px 8px 4px 4px;background:var(--soft);min-height:4px}
+.bars i.hi{background:var(--accent)}
+.bars small{font-size:11px;color:var(--muted);font-weight:600}
+.agenda{display:grid;gap:8px;margin-top:14px;max-height:460px;overflow:auto}
+.ag{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg)}
+.ag.you{box-shadow:inset 0 0 0 2px var(--accent)}
+.ag .t{font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:12px 6px;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}
+.switch{width:48px;height:28px;border-radius:14px;background:#dcd8cf;position:relative;flex:none;transition:background .2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0003}
+.switch.on{background:var(--dark)}.switch.on:after{transform:translateX(20px)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border:0}
+.sw{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 3px var(--card)}
+.sw.sel{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--dark)}
+.linkbox{display:inline-flex;align-items:center;gap:8px;background:var(--card);box-shadow:var(--sh);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600}
+.fade-in{animation:fade .25s}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="push"><div class="wa-ic"><svg class="i" viewBox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/></svg></div><div><b id="pushT"></b><p id="pushM"></p></div></div>
+<div id="modal"></div>
+
+<script>
+/* ============ FOTOS ============ */
+const PH = id => `https://images.unsplash.com/photo-${id}?w=700&q=70&auto=format&fit=crop`;
+const IMG = {
+  corte:PH("1622286342621-4bd786c2447c"), barba:PH("1532710093739-9470acff878f"),
+  combo:PH("1605497788044-5a32c7078486"), pezinho:PH("1593702275687-f8b402bf1fb5"),
+  sombra:PH("1599351431202-1e0f0137899a"), quimica:PH("1567894340315-735d7c361db0"),
+  cavanhaque:PH("1517832606299-7ae9b720a186"), bigode:PH("1503951914875-452162b0f3f1"),
+  shop:PH("1585747860715-2ba37e788b70"), work:PH("1622287162716-f311baa1a2b8"),
+};
+
+/* ============ PLATAFORMA (multi-barbearia) ============ */
+// hours: dia da semana (0=dom) -> [abre, fecha]; dia ausente = fechado
+const TENANTS = {
+  "mk": {
+    name:"MK Barbearia", short:"MK", logo:"assets/mk-logo.jpg", accent:"#c99a2e",
+    whatsapp:"", // número da barbearia com DDI, só dígitos. Ex.: "5519999999999"
+    address:"R. Carolina Franccheta Tozzi, 48", city:"Campinas, SP",
+    maps:"R. Carolina Franccheta Tozzi, 48, Campinas - SP",
+    hours:{2:[8,19],3:[8,19],4:[8,21],5:[8,23],6:[8,18]},
+    hoursLabel:"Ter e qua 8h–19h · Qui 8h–21h · Sex 8h–23h · Sáb 8h–18h",
+    coupon:{code:"MK10",pct:10},
+    cats:[["corte","scissors","Corte"],["barba","beard","Barba"],["combo","star","Combo"],["quimica","bolt","Química"],["cavanhaque","razor","Cavanhaque"]],
+    featured:["combo","corte","barba","quimica"],
+    services:[
+      {id:"corte",name:"Corte",min:30,price:35,desc:"Corte simples. Adicione sombra, pezinho ou cavanhaque logo abaixo."},
+      {id:"barba",name:"Barba",min:30,price:25,desc:"Barba feita na navalha."},
+      {id:"combo",name:"Corte, barba e sombra",min:60,price:70,tag:"Mais pedido",desc:"O pacote completo: corte, barba e sombra."},
+      {id:"quimica",name:"Corte + química",min:90,price:95,variants:[{n:"Pigmentação",p:65},{n:"Luzes",p:95},{n:"Platinado",p:120}],def:1,desc:"Corte com pigmentação, luzes com sombra ou platinado."},
+      {id:"sombra",name:"Sombra",min:15,price:10,desc:"Sombra avulsa ou junto com o corte."},
+      {id:"pezinho",name:"Pezinho",min:15,price:10,desc:"Acabamento do contorno entre um corte e outro."},
+      {id:"cavanhaque",name:"Cavanhaque",min:15,price:15,desc:"Desenho e acabamento do cavanhaque."},
+      {id:"bigode",name:"Bigodinho",min:15,price:5,desc:"Acabamento do bigode."},
+    ],
+    barbers:[
+      {id:"maicon",name:"Maicon",role:"Barbeiro",c:"#151515"},
+      {id:"neguinho",name:"Neguinho",role:"Barbeiro",c:"#a8812e"},
+    ],
+    plans:[
+      {id:"clube",name:"Mensalista Corte",price:99,covers:["corte","sombra","pezinho"],perks:["Corte + sombra quantas vezes quiser de ter a qui","Pezinho sempre incluso","Prioridade na lista de espera"]},
+      {id:"completo",name:"Mensalista Completo",price:149,covers:["corte","barba","combo","sombra","pezinho","cavanhaque","bigode"],hot:true,perks:["Corte, barba e sombra de ter a qui","4 atendimentos na sexta e no sábado","Cavanhaque, pezinho e bigodinho inclusos","10% off em química"]},
+    ],
+  },
+  "studio-k": {
+    name:"Studio K Barber", short:"K", accent:"#6fb8a8",
+    address:"Av. Brasil, 2040", city:"Jardim América", maps:"Av. Brasil, 2040",
+    hours:{1:[10,21],2:[10,21],3:[10,21],4:[10,21],5:[10,21],6:[10,21]}, hoursLabel:"Seg a sáb · 10h às 21h",
+    rating:5.0, reviews:118, coupon:{code:"K10",pct:10},
+    cats:[["corte","scissors","Corte"],["barba","beard","Barba"],["combo","star","Combo"],["sombra","eye","Sobrancelha"],["quimica","bolt","Nevou"]],
+    featured:["combo","corte","barba","sombra"],
+    services:[
+      {id:"corte",name:"Corte",min:30,price:55,variants:[{n:"Social",p:50},{n:"Fade",p:55},{n:"Freestyle",p:70}],def:1,desc:"Corte com lavagem e finalização."},
+      {id:"barba",name:"Barba terapia",min:30,price:45,desc:"Toalha quente, esfoliação e navalha."},
+      {id:"combo",name:"Corte + Barba",min:60,price:90,tag:"Mais pedido",desc:"Corte e barba terapia."},
+      {id:"pezinho",name:"Acabamento",min:15,price:20,desc:"Contorno e acabamento."},
+      {id:"sombra",name:"Sobrancelha",min:15,price:20,desc:"Navalha ou pinça."},
+      {id:"quimica",name:"Nevou",min:90,price:180,desc:"Platinado completo."},
+    ],
+    barbers:[
+      {id:"kaua",name:"Kauã",role:"Freestyle e desenhos",rating:5.0,c:"#151515"},
+      {id:"matheus",name:"Matheus",role:"Fade e texturizado",rating:4.9,c:"#4f7d73"},
+    ],
+    plans:[
+      {id:"clube",name:"K Club",price:109,covers:["corte","pezinho"],perks:["Cortes ilimitados de ter a qui","Acabamento incluso","Uma bebida por visita"]},
+      {id:"completo",name:"K Club Black",price:169,covers:["corte","barba","combo","pezinho","sombra"],hot:true,perks:["Corte + barba ilimitados de ter a qui","Sobrancelha inclusa","15% off em química"]},
+    ],
+  },
+};
+const LOYALTY_GOAL = 10;
+const NAMES=['Bruno M.','Caio R.','Diego S.','Enzo L.','Felipe A.','Gustavo P.','Henrique T.','Igor N.','João V.','Kaique B.','Leandro C.','Murilo D.','Otávio F.','Pedro H.','Renan G.','Thiago O.','Vitor A.','Wesley J.'];
+
+const qs = new URLSearchParams(location.search);
+const TID = TENANTS[qs.get('b')] ? qs.get('b') : 'mk';
+const T = TENANTS[TID];
+document.title = T.name+' · Agendamento';
+
+/* ============ HELPERS ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2 = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const addDays = (n,base=new Date()) => {const d=new Date(base);d.setDate(d.getDate()+n);return d};
+const toDate = s => new Date(s+'T12:00:00');
+const hm = m => `${pad2(m/60|0)}:${pad2(m%60)}`;
+const nowMin = () => {const d=new Date();return d.getHours()*60+d.getMinutes()};
+const brl = n => 'R$ '+Math.round(n).toLocaleString('pt-BR');
+const pct = n => String(n).replace('.',',')+'%';
+const DOW=['dom','seg','ter','qua','qui','sex','sáb'], MON=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function dayLabel(s){
+  if(s===ymd(new Date())) return 'Hoje'; if(s===ymd(addDays(1))) return 'Amanhã';
+  const d=toDate(s); return `${DOW[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`;
+}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const svc = id => T.services.find(s=>s.id===id);
+const barber = id => T.barbers.find(b=>b.id===id);
+const price = (id,v) => {const s=svc(id);return s.variants ? s.variants[v??s.def].p : s.price};
+const svcLabel = (id,v) => {const s=svc(id);return s.variants ? `${s.name} ${s.variants[v??s.def].n.toLowerCase()}` : s.name};
+const svcNames = (ids,v) => ids.map(i=>svcLabel(i,v)).join(' + ');
+const svcDur = ids => ids.reduce((a,i)=>a+svc(i).min,0);
+const dur30 = ids => Math.ceil(svcDur(ids)/30)*30;
+const svcPrice = (ids,v) => ids.reduce((a,i)=>a+price(i,v),0);
+const initials = n => n.split(' ').map(p=>p[0]).slice(0,2).join('').toUpperCase();
+const firstName = () => (S.user?.name||'').split(' ')[0];
+function inkFor(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>140?'#151515':'#ffffff'}
+
+const ICONS={
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+  card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',
+  wa:'<path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.5-4.3A8.5 8.5 0 1 1 20.5 11.6z"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>', next:'<path d="M9 5l7 7-7 7"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  scissors:'<circle cx="6" cy="6.5" r="3"/><circle cx="6" cy="17.5" r="3"/><path d="M8.5 8 20 18M8.5 16 20 6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  beard:'<path d="M5 4v5c0 5 3 9 7 9s7-4 7-9V4"/><path d="M9.5 13.5c1.5.8 3.5.8 5 0"/><path d="M10 21h4"/>',
+  razor:'<path d="M3 21 13 11"/><rect x="12" y="3" width="9" height="6" rx="1.5" transform="rotate(45 16.5 6)"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  repeat:'<path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  money:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+  bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"/>',
+  gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10.5 3 8 3.5 7 8 12 8zM12 8s1.5-5 4-4.5S17 8 12 8z"/>',
+  run:'<circle cx="14" cy="4.5" r="2"/><path d="M9 21l2.5-6 3 3V22M7 11l3-3.5 4 1 2.5 3.5H20M11.5 15 10 8"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>',
+  send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+  heart:'<path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 3.8 4 7.2 4c2 0 3.4 1.1 4.8 2.8C13.4 5.1 14.8 4 16.8 4c3.4 0 5.6 3.3 4.4 6.7C19.5 15.4 12 20 12 20z"/>',
+  share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
+  tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
+};
+const ic = (n,cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+const stars = r => `<span class="star">${ic('star')}</span> <b>${String(r.toFixed(1)).replace('.',',')}</b>`;
+
+/* ============ ESTADO ============ */
+const KEY = 'cadeira:'+TID;
+function fresh(){
+  const past = n => ymd(addDays(-n));
+  return {
+    user:null, plan:null, stamps:7, rewards:0, accent:T.accent, unread:0, fav:[],
+    settings:{reminder:true,confirm:true,waitlist:true,winback:true},
+    appts:[
+      {id:'h1',services:['combo'],barber:T.barbers[0].id,date:past(16),time:15*60,status:'concluido',price:svcPrice(['combo'])},
+      {id:'h2',services:['corte'],barber:T.barbers[0].id,date:past(37),time:11*60,status:'concluido',price:price('corte')},
+      {id:'h3',services:['corte','sombra'],barber:T.barbers[1].id,date:past(58),time:18*60,status:'concluido',price:svcPrice(['corte','sombra'])},
+    ],
+    chat:[], waitlist:null, contacted:[],
+  };
+}
+// ?reset na URL zera a demonstração (e some da barra de endereço)
+if(qs.has('reset')){ localStorage.removeItem(KEY); qs.delete('reset'); window.history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:'')+location.hash); }
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.fav) S=fresh();
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+function applyTheme(){
+  document.documentElement.style.setProperty('--accent',S.accent);
+  document.documentElement.style.setProperty('--ink',inkFor(S.accent));
+}
+applyTheme();
+
+/* ============ AGENDA / HORÁRIOS ============ */
+const STEP=30;
+const hrs = date => T.hours[toDate(date).getDay()] || null;
+const isClosed = date => !hrs(date);
+const todayHrs = () => hrs(ymd(new Date())) || [8,19]; // painel: usa um dia padrão quando hoje está fechado
+const active = a => a.status==='agendado';
+function chunkBusy(bid,date,m){
+  if(S.appts.some(a=>active(a)&&a.barber===bid&&a.date===date&&m>=a.time&&m<a.time+dur30(a.services))) return true;
+  const dow=toDate(date).getDay();
+  const rate = date===ymd(new Date())?58 : dow===6?72 : dow===5?55 : 34;
+  return hash(TID+bid+date+m)%100 < rate;
+}
+function barberFree(bid,date,start,dur){
+  if(date===ymd(new Date()) && start <= nowMin()+20) return false;
+  if(start+dur > (hrs(date)||[0,0])[1]*60) return false;
+  for(let m=start;m<start+dur;m+=STEP) if(chunkBusy(bid,date,m)) return false;
+  return true;
+}
+function slotsFor(date,bid,services){
+  if(isClosed(date)||!services.length) return [];
+  const dur=dur30(services), out=[];
+  const ids = bid==='any' ? T.barbers.map(b=>b.id) : [bid];
+  const [o,c]=hrs(date);
+  for(let m=o*60; m+dur<=c*60; m+=STEP){
+    const free = ids.find(id=>barberFree(id,date,m,dur));
+    if(free) out.push({m,barber:free});
+  }
+  return out;
+}
+const upcoming = () => S.appts.filter(a=>active(a) && (a.date>ymd(new Date()) || (a.date===ymd(new Date()) && a.time>=nowMin()-30))).sort((a,b)=>(a.date+hm(a.time)).localeCompare(b.date+hm(b.time)));
+const history = () => S.appts.filter(a=>a.status==='concluido').sort((a,b)=>b.date.localeCompare(a.date));
+const planObj = () => S.plan ? T.plans.find(p=>p.id===S.plan) : null;
+function coveredByPlan(ids){const p=planObj();return !!p && ids.every(i=>p.covers.includes(i))}
+function untilLabel(a){
+  const t=toDate(a.date); t.setHours(a.time/60|0,a.time%60,0,0);
+  const diff=(t-new Date())/60000;
+  if(diff<0) return 'agora'; if(diff<60) return `em ${Math.round(diff)} min`;
+  if(diff<1440) return `em ${Math.round(diff/60)}h`;
+  const d=Math.round(diff/1440); return `em ${d} dia${d>1?'s':''}`;
+}
+
+/* ============ WHATSAPP (simulado) ============ */
+let pushTimer, pushAction;
+function push(title,text,action){
+  $('#pushT').textContent=title; $('#pushM').textContent=text; pushAction=action;
+  $('#push').classList.add('show'); clearTimeout(pushTimer);
+  pushTimer=setTimeout(()=>$('#push').classList.remove('show'),5200);
+}
+$('#push').onclick=()=>{$('#push').classList.remove('show'); pushAction&&pushAction()};
+function bot(text,buttons){
+  S.chat.push({from:'bot',text,buttons:buttons||null,t:Date.now()});
+  // simula a notificação do WhatsApp; tocar nela = tocar na 1ª resposta rápida da mensagem
+  if(R.v!=='chat'){
+    const b=buttons&&buttons[0], idx=S.chat.length-1;
+    push('WhatsApp · '+T.name, text.split('\n').slice(0,2).join(' ')+(b?`  👉 toque: ${b.l}`:''),
+      b ? ()=>A[b.a](b.v,{dataset:{m:idx}}) : null);
+  }
+  save(); render();
+}
+function me(text){S.chat.push({from:'me',text,t:Date.now()});save()}
+
+/* ============ ROTEAMENTO ============ */
+let R={v:'entry'}, B=null, SD=null;
+function go(v){ if(location.hash==='#'+v) render(); else location.hash=v; }
+window.addEventListener('hashchange',()=>{const [v,a]=location.hash.slice(1).split('/');R={v:v||'entry',arg:a};render();window.scrollTo(0,0)});
+const needsUser = v => ['home','appts','club','card','book','done','svc'].includes(v);
+
+function render(){
+  if(needsUser(R.v) && !S.user) R={v:'login'};
+  if(R.v==='book' && !B) newBooking();
+  const views={entry:vEntry,login:vLogin,otp:vOtp,home:vHome,svc:vSvc,book:vBook,done:vDone,appts:vAppts,club:vClub,card:vCard,chat:vChat,owner:vOwner};
+  const app=$('#app');
+  app.className = R.v==='owner' ? 'wide' : '';
+  app.innerHTML = (views[R.v]||vEntry)();
+  if(T.logo) app.querySelectorAll('.logo').forEach(e=>{e.textContent='';e.style.background='';e.classList.add('img');e.setAttribute('role','img');e.setAttribute('aria-label',T.name)});
+  if(R.v==='chat'){S.unread=0;save();window.scrollTo(0,document.body.scrollHeight)}
+  if(R.v==='otp') runOtp();
+}
+
+/* ============ ENTRADA / LOGIN ============ */
+function vEntry(){
+  const h=hrs(ymd(new Date())), open=h&&nowMin()<h[1]*60;
+  return `<div class="auth fade-in">
+    <div class="poster">
+      <span class="swoosh"></span><span class="swoosh two"></span><span class="swoosh three"></span>
+      <p class="kick">${esc(T.name)}</p>
+      <p class="sub">Agendamento online</p>
+      <div class="emblem">${T.logo?`<img src="${T.logo}" alt="${esc(T.name)}">`:T.short}</div>
+    </div>
+    <div class="authbody">
+      <p class="lead">${esc(T.address)} · ${esc(T.city)}</p>
+      <p style="text-align:center;margin-top:10px"><span class="chip ${open?"ok":""}" style="${open?"":"background:#ffffff14;color:#ffffffb3"}">${open?`Aberto hoje até ${h[1]}h`:"Agende para os próximos dias"}</span></p>
+      <p class="sub-dark">Entrar como</p>
+      <button class="btn cta" data-a="go" data-v="${S.user?"home":"login"}">${ic("scissors")} Sou cliente</button>
+      <button class="btn cta-out" style="margin-top:10px" data-a="go" data-v="owner">${ic("chart")} Sou dono / barbeiro</button>
+      <p class="tiny" style="margin-top:auto;padding-top:18px;text-align:center;color:#ffffff59">Protótipo · ${TID==="mk"?"<a href=\"?b=studio-k\" style=\"color:inherit\">ver como outra barbearia usaria →</a>":"<a href=\"?\" style=\"color:inherit\">voltar para MK Barbearia →</a>"}</p>
+    </div>
+  </div>`;
+}
+let LOGIN={name:"",phone:""};
+function vLogin(){
+  return `<div class="top"><button class="iconbtn" data-a="go" data-v="entry" aria-label="Voltar">${ic("back")}</button><div class="logo">${T.short}</div></div>
+  <section class="pad fade-in" style="margin-top:30px">
+    <h1 class="h1" style="font-size:32px">Bora marcar<br>esse corte.</h1>
+    <p class="muted" style="margin-top:8px">Sem senha. Você recebe um código no WhatsApp e pronto.</p>
+    <label class="field"><span>Seu nome</span><input id="fName" autocomplete="given-name" placeholder="Como te chamamos?" value="${esc(LOGIN.name)}"></label>
+    <label class="field"><span>WhatsApp</span><input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="(19) 9 0000-0000" value="${esc(LOGIN.phone)}"></label>
+    <button class="btn primary big" style="margin-top:24px" data-a="sendCode">${ic("wa")} Receber código no WhatsApp</button>
+    <p class="tiny muted" style="margin-top:14px;text-align:center">Já é cliente? Use o mesmo número e seu histórico aparece.</p>
+  </section>`;
+}
+function maskPhone(v){v=v.replace(/\D/g,'').slice(0,11);if(v.length<=2)return v;if(v.length<=7)return `(${v.slice(0,2)}) ${v.slice(2)}`;return `(${v.slice(0,2)}) ${v.slice(2,3)} ${v.slice(3,7)}-${v.slice(7)}`}
+document.addEventListener('input',e=>{if(e.target.id==='fPhone') e.target.value=maskPhone(e.target.value)});
+function vOtp(){
+  return `<div class="top"><button class="iconbtn" data-a="go" data-v="login">${ic('back')}</button></div>
+  <section class="pad fade-in" style="margin-top:30px;text-align:center">
+    <h1 class="h1">Confere seu WhatsApp</h1>
+    <p class="muted" style="margin-top:8px">Mandamos um código para ${esc(LOGIN.phone)}</p>
+    <div class="otp">${[0,1,2,3].map(i=>`<div id="o${i}"></div>`).join('')}</div>
+    <p class="tiny muted" style="margin-top:18px">O código é preenchido sozinho quando chega.</p>
+  </section>`;
+}
+function runOtp(){
+  const code='4821';
+  setTimeout(()=>push('WhatsApp · '+T.name,`Seu código de acesso é ${code}. Não compartilhe.`),700);
+  [...code].forEach((c,i)=>setTimeout(()=>{const el=$('#o'+i);if(el){el.textContent=c;el.classList.add('f')}},1500+i*180));
+  setTimeout(()=>{
+    if(R.v!=='otp') return;
+    S.user={name:LOGIN.name.trim()||'Cliente',phone:LOGIN.phone};
+    S.chat=[{from:'bot',text:`Oi, ${firstName()}! 👋 Aqui é a ${T.name}.\nPor este número você recebe confirmações, lembretes e avisos de vaga.`,t:Date.now()}];
+    save(); go('home');
+  },2600);
+}
+
+/* ============ CLIENTE ============ */
+function nav(on){
+  const it=[['home','home','Início'],['appts','cal','Horários'],['club','crown','Clube'],['card','card','Fidelidade']];
+  return `<nav class="nav">${it.map(([v,i,l])=>`<button class="${on===v?'on':''}" data-a="go" data-v="${v}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}
+    <a href="${waLink()}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" title="Falar no WhatsApp" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--wa);color:#04210e">${ic('wa')}</a></nav>`;
+}
+// Abre a conversa com a barbearia no WhatsApp (número em T.whatsapp, só dígitos com DDI)
+function waLink(text){
+  const msg = text || `Olá! Vim pelo app da ${T.name}.`;
+  return `https://wa.me/${T.whatsapp||''}?text=${encodeURIComponent(msg)}`;
+}
+function header(title,sub){
+  return `<div class="top"><div><p class="small muted">${sub}</p><h1 class="h1" style="margin-top:2px">${title}</h1></div>
+    <div class="row" style="gap:8px"><a class="iconbtn" href="${waLink()}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" style="background:var(--wa);color:#04210e">${ic('wa')}</a>
+    <button class="iconbtn" data-a="go" data-v="appts" aria-label="Meus horários">${ic('bell')}</button></div></div>`;
+}
+function nextCard(a){
+  const b=barber(a.barber);
+  return `<div class="card">
+    <div class="row between"><span class="small muted" style="font-weight:700">Próximo horário · ${untilLabel(a)}</span>
+      ${a.confirmed?`<span class="chip ok">${ic('check')} Confirmado</span>`:`<span class="chip warn">A confirmar</span>`}</div>
+    <div class="nextc" style="margin-top:12px"><img src="${IMG[a.services[0]]}" alt="">
+      <div><b style="font-size:20px;letter-spacing:-.02em">${dayLabel(a.date)} · ${hm(a.time)}</b>
+      <p class="small muted" style="margin-top:2px">${svcNames(a.services,a.variant)}<br>com ${b.name}</p></div></div>
+    <div class="actions">
+      ${a.confirmed?'':`<button class="btn primary sm" data-a="confirmAppt" data-v="${a.id}">${ic('check')} Confirmar</button>`}
+      <button class="btn ghost sm" data-a="reschedule" data-v="${a.id}">Remarcar</button>
+      ${a.date===ymd(new Date())?`<button class="btn ghost sm" data-a="late" data-v="${a.id}">${ic('run')} Vou atrasar</button>`:''}
+      <button class="btn ghost sm" data-a="cancelAppt" data-v="${a.id}">Cancelar</button>
+    </div></div>`;
+}
+function pcard(s){
+  return `<button class="pc" data-a="go" data-v="svc/${s.id}"><b>${s.name}</b><span class="pr">${coveredByPlan([s.id])?'<span class="chip ok">No clube</span>':(s.variants?'a partir de ':'')+brl(s.variants?Math.min(...s.variants.map(v=>v.p)):s.price)}</span>
+    <div class="ph"><img src="${IMG[s.id]}" alt="" loading="lazy"><span class="plus">${ic('plus')}</span></div>
+    <span class="meta">${ic('clock')} ${s.min} min</span></button>`;
+}
+function vHome(){
+  const nx=upcoming()[0], last=history()[0], p=planObj(), n=S.stamps;
+  const cats=T.cats;
+  return `${header(esc(T.name),`Olá, ${esc(firstName())} 👋`)}
+  <section class="pad fade-in"><div class="cats">${cats.map(([id,i,l])=>`<button class="cat" data-a="go" data-v="svc/${id}"><span>${ic(i)}</span>${l}</button>`).join('')}</div></section>
+  ${nx?`<section class="pad">${nextCard(nx)}</section>`:''}
+  <section class="pad">${p
+    ? `<div class="promo" style="grid-template-columns:1fr"><span class="kicker">${ic('crown')} ${p.name} ativo</span><span class="big" style="font-size:22px">Seus cortes já estão pagos este mês.</span><span class="small" style="color:#ffffffa0">Renova dia ${new Date().getDate()} via Pix Automático</span></div>`
+    : `<button class="promo" data-a="go" data-v="club"><div style="display:flex;flex-direction:column"><span class="kicker">Assinatura mensal</span><span class="big">Corte ilimitado</span><span class="small" style="color:#ffffffa0">${brl(T.plans[0].price)}/mês no ${T.plans[0].name}</span><span class="btn gold" style="align-self:flex-start;margin-top:auto">Conhecer</span></div><img src="${IMG.work}" alt=""></button>`}
+  </section>
+  ${last?`<section class="pad"><button class="card row" style="width:100%;text-align:left" data-a="repeat"><span class="iconbtn" style="box-shadow:none;background:var(--soft)">${ic('repeat')}</span><span style="flex:1"><b>Repetir o último</b><span class="small muted" style="display:block">${svcNames(last.services,last.variant)} com ${barber(last.barber).name}</span></span>${ic('next')}</button></section>`:''}
+  ${S.waitlist?`<section class="pad"><div class="card row between"><div><b>${ic('bell')} Na lista de espera</b><p class="small muted">${dayLabel(S.waitlist.date)} · ${svcNames(S.waitlist.services)}. Te avisamos no WhatsApp se vagar.</p></div><button class="btn ghost sm" data-a="leaveWait">Sair</button></div></section>`:''}
+  <section class="pad"><div class="sec"><h2>Mais pedidos</h2><button data-a="newBook">Ver todos</button></div>
+    <div class="pcards">${T.featured.map(id=>pcard(svc(id))).join('')}</div></section>
+  <section class="pad"><button class="card" style="width:100%;text-align:left" data-a="go" data-v="card">
+    <div class="row between"><b>${ic('gift')} Cartão fidelidade</b><span class="small muted" style="font-weight:700">${n}/${LOYALTY_GOAL}</span></div>
+    <div class="mini-stamps">${Array.from({length:LOYALTY_GOAL},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
+    <p class="small muted" style="margin-top:10px">${S.rewards?`<b style="color:var(--text)">Você tem ${S.rewards} corte grátis! 🎉</b>`:`Faltam ${LOYALTY_GOAL-n} cortes para o próximo grátis`}</p></button></section>
+  ${nav('home')}`;
+}
+
+/* --- Detalhe do serviço --- */
+function vSvc(){
+  const s=svc(R.arg)||svc('corte');
+  if(!SD||SD.id!==s.id) SD={id:s.id,v:s.def,add:[]};
+  const conflicts={combo:['corte','barba'],corte:['combo'],barba:['combo']};
+  const addons=T.services.filter(x=>x.id!==s.id&&!(conflicts[s.id]||[]).includes(x.id));
+  const ids=[s.id,...SD.add], total=svcPrice(ids,SD.v), cov=coveredByPlan(ids);
+  const fav=S.fav.includes(s.id);
+  return `<div class="svc fade-in">
+    <div class="hero"><img src="${IMG[s.id]}" alt="">
+      <div class="hbtns"><button class="iconbtn glass" data-a="go" data-v="home" aria-label="Voltar">${ic('back')}</button>
+      <div class="row"><button class="iconbtn glass" data-a="fav" data-v="${s.id}" aria-label="Favoritar" style="${fav?'color:#d2473a':''}">${fav?ic('heart').replace('<svg','<svg style="fill:currentColor"'):ic('heart')}</button><button class="iconbtn glass" data-a="share" aria-label="Compartilhar">${ic('share')}</button></div></div></div>
+    <div class="body">
+      <h1>${s.name}</h1>
+      <p class="small muted" style="margin-top:6px">${esc(T.name)}${T.rating?` · ${stars(T.rating)} <span>(${T.reviews})</span>`:''} · ${s.min} min</p>
+      <p class="small" style="margin-top:12px;color:#555">${s.desc}</p>
+      ${s.variants?`<div class="variants">${s.variants.map((v,i)=>`<button class="var ${SD.v===i?'sel':''}" data-a="pickVar" data-v="${i}"><div class="radio"></div><b>${v.n}</b><small>${brl(v.p)}</small></button>`).join('')}</div>`:''}
+      <h2 class="h2" style="margin-top:26px">Adicionar serviços</h2>
+      <div style="margin-top:4px">${addons.map(a=>{const on=SD.add.includes(a.id);return `<button class="addon" data-a="toggleAdd" data-v="${a.id}"><span><b>${a.name}</b> <span class="small muted">${a.min} min · +${brl(a.price)}</span></span><span class="cbox ${on?'on':''}">${on?ic('check'):''}</span></button>`}).join('')}</div>
+    </div>
+    <div class="sticky"><button class="btn primary big split" data-a="svcGo"><span>Escolher horário</span><span>${cov?'Incluso no clube':brl(total)}</span></button></div>
+  </div>`;
+}
+
+/* --- Agendamento --- */
+function newBooking(seed){
+  const first=[0,1,2,3].map(n=>ymd(addDays(n))).find(d=>!isClosed(d));
+  B={step:1,services:[],variant:undefined,barber:null,date:first,time:null,slotBarber:null,reschedule:null,coupon:false,...(seed||{})};
+}
+function totals(){
+  const sub=svcPrice(B.services,B.variant), cov=coveredByPlan(B.services); const items=[]; let disc=0;
+  if(cov){disc=sub;items.push(['Clube',sub])}
+  else{
+    if(S.rewards>0&&B.services.includes('corte')){const f=price('corte',B.variant);disc+=f;items.push(['Corte grátis (fidelidade)',f])}
+    if(B.coupon){const c=Math.round((sub-disc)*T.coupon.pct/100);disc+=c;items.push([`Cupom ${T.coupon.code}`,c])}
+  }
+  return {sub,disc,total:sub-disc,cov,items,free:items.some(i=>i[0].startsWith('Corte grátis'))};
+}
+const i0 = d => isClosed(d)?'fech.':(d===ymd(new Date())?'hoje':DOW[toDate(d).getDay()]);
+function vBook(){
+  const stepT=['','Serviços','Com quem?','Quando?','Revisar'][B.step];
+  const back = B.step>1 && !(B.reschedule&&B.step===3) ? `data-a="bStep" data-v="${B.step-1}"` : `data-a="go" data-v="home"`;
+  let body='',cta='';
+  if(B.step===1){
+    body=`<div class="card" style="margin-top:14px;padding:6px 16px">${T.services.map(s=>{const sel=B.services.includes(s.id);return `<button class="line" data-a="toggleSvc" data-v="${s.id}">
+      <img src="${IMG[s.id]}" alt="" loading="lazy"><span class="grow"><b>${s.name}</b><span class="small muted">${s.min} min · ${coveredByPlan([s.id])?'no clube':brl(price(s.id,B.variant))}</span>${s.tag?`<br><span class="chip acc" style="margin-top:4px">${s.tag}</span>`:''}</span>
+      <span class="cbox ${sel?'on':''}">${sel?ic('check'):''}</span></button>`}).join('')}</div>`;
+    const n=B.services.length;
+    cta=`<button class="btn primary big ${n?'split':''}" ${n?'':'disabled'} data-a="bStep" data-v="2">${n?`<span>Continuar · ${svcDur(B.services)} min</span><span>${coveredByPlan(B.services)?'Incluso':brl(svcPrice(B.services,B.variant))}</span>`:'Escolha ao menos 1 serviço'}</button>`;
+  }
+  if(B.step===2){
+    body=`<p class="small muted" style="margin-top:6px">${svcNames(B.services,B.variant)} · ${svcDur(B.services)} min</p>
+      <button class="opt ${B.barber==='any'?'sel':''}" data-a="pickBarber" data-v="any"><span class="avatar" style="background:var(--accent);color:var(--ink)">${ic('bolt')}</span><span class="grow"><b>Primeiro disponível</b><span class="small muted">O horário mais cedo com qualquer barbeiro</span></span>${ic('next')}</button>`
+      + T.barbers.map(b=>{const n=slotsFor(B.date,b.id,B.services).length;return `<button class="opt ${B.barber===b.id?'sel':''}" data-a="pickBarber" data-v="${b.id}">
+      <span class="avatar" style="background:${b.c}">${initials(b.name)}</span><span class="grow"><b>${b.name}</b><span class="small muted">${b.role}${b.rating?' · '+stars(b.rating):''}</span></span>
+      <span class="tiny ${n?'muted':''}" style="text-align:right;font-weight:600;${n?'':'color:var(--bad)'}">${n?`${n} horários<br>${dayLabel(B.date).toLowerCase()}`:'lotado<br>'+dayLabel(B.date).toLowerCase()}</span></button>`}).join('');
+  }
+  if(B.step===3){
+    const days=[...Array(14)].map((_,i)=>ymd(addDays(i)));
+    const sl=slotsFor(B.date,B.barber,B.services);
+    const parts=[['Manhã',0,12*60],['Tarde',12*60,18*60],['Noite',18*60,24*60]];
+    body=`<p class="small muted" style="margin-top:6px">${B.barber==='any'?'Qualquer barbeiro':'Com '+barber(B.barber).name} · ${svcNames(B.services,B.variant)}</p></section>
+      <div class="days">${days.map(d=>`<button class="day ${d===B.date?'sel':''} ${isClosed(d)?'off':''}" data-a="pickDay" data-v="${d}"><small>${i0(d)}</small><b>${toDate(d).getDate()}</b></button>`).join('')}</div><section class="pad" style="margin-top:4px">
+      ${sl.length? parts.map(([l,a,z])=>{const ss=sl.filter(s=>s.m>=a&&s.m<z);return ss.length?`<p class="lbl">${l}</p><div class="slots">${ss.map(s=>`<button class="slot ${B.time===s.m?'sel':''}" data-a="pickTime" data-v="${s.m}|${s.barber}">${hm(s.m)}</button>`).join('')}</div>`:''}).join('')
+        : `<div class="card" style="margin-top:16px;text-align:center"><b>${isClosed(B.date)?'Fechado neste dia':'Agenda lotada 😬'}</b><p class="small muted" style="margin-top:4px">${isClosed(B.date)?'Escolha outro dia.':'Entre na lista de espera: se alguém cancelar, você recebe a vaga no WhatsApp antes de todo mundo.'}</p></div>`}
+      ${!isClosed(B.date)&&S.settings.waitlist?`<button class="btn ghost full" style="margin-top:18px" data-a="joinWait">${ic('bell')} Não achei horário · me avise se vagar</button>`:''}`;
+    cta=`<button class="btn primary big" ${B.time!=null?'':'disabled'} data-a="bStep" data-v="4">${B.time!=null?`Revisar · ${dayLabel(B.date)} às ${hm(B.time)}`:'Escolha um horário'}</button>`;
+  }
+  if(B.step===4){
+    const b=barber(B.slotBarber), t=totals();
+    body=`<div class="card row" style="margin-top:14px"><span class="avatar" style="background:${b.c}">${initials(b.name)}</span><div style="flex:1"><b>${b.name}</b><div class="small muted">${dayLabel(B.date)} às ${hm(B.time)} · ${svcDur(B.services)} min</div></div><button class="btn ghost sm" data-a="bStep" data-v="3">Trocar</button></div>
+      <div class="card" style="margin-top:12px;padding:6px 16px">${B.services.map(id=>{const s=svc(id);return `<div class="line"><img src="${IMG[id]}" alt=""><span class="grow"><b>${svcLabel(id,B.variant)}</b><span class="small muted">${s.min} min</span></span><b>${brl(price(id,B.variant))}</b></div>`}).join('')}</div>
+      ${t.cov?'':`<div class="coupon" style="margin-top:14px"><input id="cup" placeholder="Cupom de desconto" value="${B.coupon?T.coupon.code:''}" ${B.coupon?'disabled':''}><button class="btn primary" data-a="applyCoupon" ${B.coupon?'disabled':''}>Aplicar</button></div>
+        ${B.coupon?'':`<p class="tiny muted" style="margin:8px 0 0 18px">Primeira vez pelo app? Use <b>${T.coupon.code}</b> e ganhe ${T.coupon.pct}% off.</p>`}`}
+      <div style="margin-top:16px;padding:0 4px">
+        <div class="sum"><span>Subtotal</span><b>${brl(t.sub)}</b></div>
+        ${t.items.map(([l,v])=>`<div class="sum"><span>${l}</span><b>−${brl(v)}</b></div>`).join('')}
+        <div class="sum total"><span>Total</span><b>${t.cov?'Incluso no '+planObj().name:brl(t.total)}</b></div>
+        ${t.cov?'':`<p class="tiny muted" style="margin-top:4px">Pague na barbearia: Pix, cartão ou dinheiro.</p>`}
+      </div>
+      <div class="card row" style="margin-top:16px;background:var(--soft);box-shadow:none">${ic('wa')}<p class="small">Confirmação agora e lembrete <b>2h antes</b> no WhatsApp, com botão para confirmar ou remarcar.</p></div>`;
+    cta=`<button class="btn primary big split" data-a="confirmBook"><span>${B.reschedule?'Confirmar nova data':'Confirmar'}</span><span>${t.cov?'Incluso':brl(t.total)}</span></button>`;
+  }
+  return `<div class="top"><button class="iconbtn" ${back}>${ic('back')}</button><b>${stepT}</b><span class="small muted" style="width:46px;text-align:right">${B.reschedule?'':B.step+'/4'}</span></div>
+  <div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=B.step?'on':''}"></i>`).join('')}</div>
+  <section class="pad fade-in" style="margin-top:18px"><h1 class="h1">${['','O que vamos fazer?','Escolha o barbeiro','Escolha o horário',B.reschedule?'Nova data':'Tudo certo?'][B.step]}</h1>${body}</section>
+  ${cta?`<div class="sticky">${cta}</div>`:''}`;
+}
+
+function vDone(){
+  const a=S.appts.find(x=>x.id===R.arg)||upcoming()[0]; if(!a) return vHome();
+  const b=barber(a.barber);
+  return `<section class="pad fade-in" style="text-align:center">
+    <div class="check">${ic('check')}</div>
+    <h1 class="h1" style="font-size:30px">Tá marcado!</h1>
+    <p class="muted" style="margin-top:6px">${dayLabel(a.date)} às ${hm(a.time)} com ${b.name}</p>
+  </section>
+  <section class="pad"><div class="chat waprev" style="min-height:0">
+    <div class="chat-h"><div class="logo">${T.short}</div><div><b style="font-size:14px">${esc(T.name)}</b><div class="tiny" style="color:#ffffff90">via WhatsApp</div></div></div>
+    <div class="chat-b" style="padding-bottom:14px"><div class="msg bot">${esc(S.chat.filter(m=>m.from==='bot').slice(-1)[0]?.text||'')}<time>agora</time></div></div>
+  </div></section>
+  <section class="pad" style="display:grid;gap:10px">
+    <div class="grid2"><button class="btn ghost" data-a="ics" data-v="${a.id}">${ic('cal')} Calendário</button>
+    <a class="btn ghost" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(T.maps)}">${ic('pin')} Como chegar</a></div>
+    <a class="btn wa-soft big" style="text-decoration:none" target="_blank" rel="noopener" href="${waLink(`Olá! Acabei de agendar pelo app: ${svcNames(a.services,a.variant)} com ${b.name}, ${dayLabel(a.date).toLowerCase()} às ${hm(a.time)}.`)}">${ic('wa')} Falar com a barbearia</a>
+    <button class="btn primary big" data-a="go" data-v="home">Voltar ao início</button>
+  </section>`;
+}
+
+function vAppts(){
+  const up=upcoming(), hi=history();
+  const row=(a,past)=>{const b=barber(a.barber);return `<div class="card" style="margin-top:12px">
+    <div class="nextc"><img src="${IMG[a.services[0]]}" alt="" style="width:60px;height:60px;border-radius:16px"><div style="flex:1">
+      <div class="row between"><b>${dayLabel(a.date)} · ${hm(a.time)}</b>${past?`<span class="chip">Concluído</span>`:a.confirmed?`<span class="chip ok">Confirmado</span>`:`<span class="chip warn">A confirmar</span>`}</div>
+      <p class="small muted" style="margin-top:2px">${svcNames(a.services,a.variant)} com ${b.name}${a.free?' · 🎁 grátis':''}${a.plan?' · Clube':''}</p></div></div>
+    <div class="actions">${past
+      ? `<button class="btn ghost sm" data-a="repeat" data-v="${a.id}">${ic('repeat')} Agendar igual</button>`
+      : `${a.confirmed?'':`<button class="btn primary sm" data-a="confirmAppt" data-v="${a.id}">Confirmar</button>`}<button class="btn ghost sm" data-a="reschedule" data-v="${a.id}">Remarcar</button><button class="btn ghost sm" data-a="cancelAppt" data-v="${a.id}">Cancelar</button><button class="btn ghost sm" data-a="finish" data-v="${a.id}" title="Simula o barbeiro finalizando o atendimento">✂︎ Simular atendido</button>`}
+    </div></div>`};
+  return `${header('Seus horários',esc(T.name))}<section class="pad fade-in">
+    ${up.length?up.map(a=>row(a)).join(''):`<div class="card" style="text-align:center"><p class="muted">Nada marcado por enquanto.</p><button class="btn primary" style="margin-top:12px" data-a="newBook">Agendar</button></div>`}
+    <h2 class="h2" style="margin-top:28px">Histórico</h2>${hi.map(a=>row(a,true)).join('')}
+    <button class="btn ghost full" style="margin-top:24px" data-a="logout">${ic('logout')} Sair da conta</button>
+  </section>${nav('appts')}`;
+}
+
+function vClub(){
+  const cur=S.plan;
+  return `${header('Clube',esc(T.name))}<section class="pad fade-in" style="margin-top:14px">
+    <p class="muted">Corte em dia sem pensar no preço. Cobrança mensal automática via Pix e cancelamento direto no app.</p>
+    ${T.plans.map(p=>`<div class="card plan ${p.hot?'hot':''}" style="margin-top:14px;position:relative">
+      ${p.hot?`<span class="chip acc" style="position:absolute;top:18px;right:18px;background:var(--accent);color:var(--ink)">Mais escolhido</span>`:''}
+      <b style="font-size:17px">${p.name}</b>
+      <div class="row" style="align-items:baseline;gap:4px;margin-top:10px"><span class="price">${brl(p.price)}</span><span class="muted">/mês</span></div>
+      <ul>${p.perks.map(x=>`<li>${ic('check')}${x}</li>`).join('')}</ul>
+      ${cur===p.id?`<button class="btn ${p.hot?'gold':'ghost'} full" data-a="cancelPlan">Plano ativo · cancelar</button>`:`<button class="btn ${p.hot?'gold':'primary'} full" data-a="subscribe" data-v="${p.id}">${cur?'Trocar para este':'Assinar'}</button>`}
+    </div>`).join('')}
+    <p class="tiny muted" style="margin-top:14px;text-align:center">Assinantes também acumulam carimbos no cartão fidelidade.</p>
+  </section>${nav('club')}`;
+}
+
+function vCard(){
+  const n=S.stamps;
+  return `${header('Fidelidade',esc(T.name))}<section class="pad fade-in" style="margin-top:14px">
+    <p class="muted">A cada ${LOYALTY_GOAL} cortes, o próximo é por nossa conta.</p>
+    <div class="loyal" style="margin-top:16px">
+      <div class="row between" style="position:relative"><div class="row"><div class="logo" style="background:var(--accent);color:var(--ink)">${T.short}</div><div><b>${esc(T.name)}</b><div class="tiny" style="color:#ffffff90">${esc(S.user.name)}</div></div></div><span style="font-size:28px;font-weight:800">${n}<span style="font-size:15px;color:#ffffff70">/${LOYALTY_GOAL}</span></span></div>
+      <div class="stamps">${Array.from({length:LOYALTY_GOAL},(_,i)=>`<div class="stamp ${i<n?'on':''} ${i===LOYALTY_GOAL-1&&i>=n?'gift':''}">${i<n?ic('scissors'):i===LOYALTY_GOAL-1?ic('gift'):i+1}</div>`).join('')}</div>
+    </div>
+    ${S.rewards?`<div class="card" style="margin-top:12px;box-shadow:inset 0 0 0 2px var(--accent)"><b>🎁 ${S.rewards} corte grátis disponível</b><p class="small muted" style="margin-top:4px">É aplicado sozinho no próximo agendamento com corte.</p><button class="btn primary full" style="margin-top:12px" data-a="go" data-v="svc/corte">Usar agora</button></div>`:''}
+    <h2 class="h2" style="margin-top:26px">Como funciona</h2>
+    <div class="card" style="margin-top:12px;display:grid;gap:14px">
+      <div class="row">${ic('scissors')}<span class="small">Fez o corte, o barbeiro finaliza no app e o carimbo cai na hora.</span></div>
+      <div class="row">${ic('wa')}<span class="small">Você recebe no WhatsApp quando faltar 1 carimbo.</span></div>
+      <div class="row">${ic('gift')}<span class="small">No 10º, o desconto entra sozinho no próximo agendamento.</span></div>
+    </div>
+  </section>${nav('card')}`;
+}
+
+function vChat(){
+  const up=upcoming();
+  const msgs=S.chat.map((m,i)=>`<div class="msg ${m.from}">${esc(m.text)}<time>${new Date(m.t).toTimeString().slice(0,5)}</time>
+    ${m.buttons?`<div class="qr">${m.buttons.map(b=>`<button ${m.used?'disabled':''} data-a="${b.a}" data-v="${b.v}" data-m="${i}">${b.l}</button>`).join('')}</div>`:''}</div>`).join('');
+  return `<div class="chat">
+    <div class="chat-h"><button data-a="go" data-v="owner/ajustes" style="color:#fff" aria-label="Voltar">${ic('back')}</button><div class="logo">${T.short}</div>
+      <div><b>${esc(T.name)}</b><div class="tiny" style="color:#ffffff90">conta comercial · respostas automáticas</div></div></div>
+    <div class="chat-b"><span class="daytag">Prévia de como o cliente recebe no WhatsApp</span>${msgs}</div>
+    <div class="demo"><p class="tiny" style="color:#ffffff90;margin-bottom:8px">Simular mensagem automática:</p><div class="row">
+      <button class="btn sm" data-a="simReminder" ${up.length?'':'disabled'}>${ic('bell')} Lembrete 2h antes</button>
+      <button class="btn sm" data-a="simWait">${ic('bolt')} Vaga liberada</button>
+      <button class="btn sm" data-a="simWinback">${ic('repeat')} Sumiu há 30 dias</button>
+    </div></div>
+  </div>`;
+}
+
+/* ============ PAINEL DO DONO ============ */
+function ownerToday(){
+  const d=ymd(new Date()), now=nowMin(), list=[];
+  T.barbers.forEach(b=>{
+    const [o,c]=todayHrs();
+    for(let m=o*60;m<c*60;m+=30){
+      const mine=S.appts.find(a=>(active(a)||a.status==='concluido')&&a.date===d&&a.barber===b.id&&a.time===m);
+      if(mine){list.push({m,b,client:S.user?.name||'Cliente',svc:svcNames(mine.services,mine.variant),price:mine.price||0,st:mine.status==='concluido'?'concluido':mine.confirmed?'confirmado':'aguardando',you:true,plan:mine.plan});continue}
+      if(S.appts.some(a=>active(a)&&a.date===d&&a.barber===b.id&&m>a.time&&m<a.time+dur30(a.services))) continue;
+      if(hash(TID+b.id+d+m)%100<58){
+        const h=hash('c'+b.id+m+d), s=T.services[[0,0,2,1,0,2,3][h%7]], plan=h%5===0;
+        list.push({m,b,client:NAMES[h%NAMES.length],svc:s.name,price:plan?0:price(s.id),plan,st:m+30<=now?(h%23===0?'faltou':'concluido'):(h%4===0?'aguardando':'confirmado')});
+      }
+    }
+  });
+  return list.sort((a,b)=>a.m-b.m||a.b.name.localeCompare(b.b.name));
+}
+function stats(){
+  const subs = 38+(hash(TID)%12) + (S.plan?1:0);
+  const mrr = Math.round(subs*(T.plans[0].price*.6+T.plans[1].price*.4));
+  const base = TID==='mk'?17800:21400;
+  return {subs,mrr,month:base+mrr,ticket:Math.round(svc('combo').price*.82),noShow:3.1,noShowBefore:14.2,saved:Math.round(base*.11)};
+}
+function vOwner(){
+  const tab=R.arg||'hoje';
+  const tabs=[['hoje','cal','Hoje'],['clientes','users','Clientes'],['financeiro','money','Financeiro'],['ajustes','gear','Ajustes']];
+  const body={hoje:oToday,clientes:oClients,financeiro:oFin,ajustes:oSettings}[tab]();
+  const d=new Date();
+  return `<div class="otop"><div class="row"><div class="logo">${T.short}</div><div><p class="small muted">Painel do dono · ${DOW[d.getDay()]}, ${d.getDate()} de ${MON[d.getMonth()]}</p><h1 class="h1" style="font-size:24px">${esc(T.name)}</h1></div></div>
+    <div class="row" style="flex-wrap:wrap"><span class="linkbox">${ic('link')} cadeira.app/${TID}</span><button class="btn primary sm" data-a="go" data-v="entry">Ver app do cliente</button></div></div>
+  <div class="tabs">${tabs.map(([v,i,l])=>`<button class="${tab===v?'on':''}" data-a="go" data-v="owner/${v}">${ic(i)}${l}</button>`).join('')}</div>
+  <div class="ogrid fade-in">${body}</div>`;
+}
+function oToday(){
+  const L=ownerToday(), st=stats();
+  const done=L.filter(x=>x.st==='concluido'), rev=done.reduce((a,x)=>a+x.price,0);
+  const pend=L.filter(x=>x.st==='aguardando').length, miss=L.filter(x=>x.st==='faltou').length;
+  const color={concluido:'var(--muted)',confirmado:'var(--ok)',aguardando:'var(--warn)',faltou:'var(--bad)'};
+  const label={concluido:'Atendido',confirmado:'Confirmado',aguardando:'Aguardando',faltou:'Faltou'};
+  const [o,c]=todayHrs(); const hours=[...Array(c-o)].map((_,i)=>o+i);
+  return `
+  <div class="card kpi dark c3"><span class="muted small">Faturado hoje</span><div class="v">${brl(rev)}</div><div class="d muted">${done.length} atendimentos concluídos</div></div>
+  <div class="card kpi c3"><span class="muted small">Agenda de hoje</span><div class="v">${L.length}</div><div class="d muted">${Math.round(L.length/(T.barbers.length*(c-o)*2)*100)}% de ocupação</div></div>
+  <div class="card kpi c3"><span class="muted small">Faltas no mês</span><div class="v">${pct(st.noShow)}</div><div class="d up">▼ era ${pct(st.noShowBefore)} antes dos lembretes</div></div>
+  <div class="card kpi c3"><span class="muted small">Assinantes do Clube</span><div class="v">${st.subs}</div><div class="d up">${brl(st.mrr)}/mês garantidos</div></div>
+  <div class="card c7"><div class="row between" style="flex-wrap:wrap"><h2 class="h2">Agenda do dia</h2><span class="small muted">${pend} aguardando confirmação${miss?` · ${miss} falta`:''}</span></div>
+    <div class="agenda">${L.map(x=>`<div class="ag ${x.you?'you':''}"><span class="t">${hm(x.m)}</span>
+      <div><b>${esc(x.client)}</b>${x.you?' <span class="chip acc">pelo app agora</span>':''}${x.plan?' <span class="chip dark">Clube</span>':''}<div class="small muted">${x.svc} · <span style="color:${x.b.c}">●</span> ${x.b.name}</div></div>
+      <span class="small" style="color:${color[x.st]};font-weight:700"><span class="dot" style="background:${color[x.st]}"></span> ${label[x.st]}</span></div>`).join('')||'<p class="muted">Sem atendimentos hoje.</p>'}</div></div>
+  <div class="c5" style="display:grid;gap:14px;align-content:start">
+    <div class="card"><h2 class="h2">Horários de pico</h2><p class="small muted">Ocupação média por hora · ideal para promoções nos horários vazios</p>
+      <div class="bars">${hours.map(h=>{const v=Math.min(1,.3+((hash(TID+h)%45)/100)+(h>=17||h===12?.25:0));return `<div><i class="${v>.78?'hi':''}" style="height:${v*100}%"></i><small>${h}h</small></div>`}).join('')}</div></div>
+    <div class="card"><h2 class="h2">${ic('wa')} WhatsApp trabalhando</h2>
+      <div class="setrow"><span class="small">Lembretes enviados no mês</span><b>${212+hash(TID)%40}</b></div>
+      <div class="setrow"><span class="small">Vagas preenchidas pela lista de espera</span><b>${18+hash(TID+'w')%9}</b></div>
+      <div class="setrow"><span class="small">Receita salva (faltas evitadas)</span><b class="up">${brl(st.saved)}</b></div>
+    </div>
+  </div>`;
+}
+function lostClients(){
+  return NAMES.slice(0,7).map(n=>{const h=hash(TID+n);return {n,days:32+h%50,svc:T.services[h%3].name,b:T.barbers[h%T.barbers.length],visits:3+h%14}}).sort((a,b)=>b.visits-a.visits);
+}
+function winbackMsg(c){return `Fala, ${c.n.split(' ')[0]}! Aqui é o ${c.b.name} da ${T.name} ✂️\nFaz ${c.days} dias desde o seu último ${c.svc.toLowerCase()}. Bora dar aquele tapa no visual?\n\nTenho horário essa semana. Agenda em 3 toques: cadeira.app/${TID}`}
+function oClients(){
+  const L=lostClients(), lost=L.length*6+hash(TID)%5;
+  const top=NAMES.slice(5,11).map(n=>{const h=hash(TID+'t'+n);return {n,visits:8+h%20,spent:(8+h%20)*svc('combo').price*.8|0,plan:h%3===0}}).sort((a,b)=>b.visits-a.visits);
+  return `
+  <div class="card kpi c4"><span class="muted small">Clientes ativos (90 dias)</span><div class="v">${312+hash(TID)%80}</div><div class="d up">▲ ${9+hash(TID)%6}% vs. trimestre anterior</div></div>
+  <div class="card kpi dark c4"><span class="muted small">Sumidos há mais de 30 dias</span><div class="v">${lost}</div><div class="d muted">potencial de ${brl(lost*price('corte'))} em cortes</div></div>
+  <div class="card kpi c4"><span class="muted small">Voltaram após mensagem</span><div class="v">${31+hash(TID)%10}%</div><div class="d muted">taxa de retorno da reativação</div></div>
+  <div class="card c7"><div class="row between" style="flex-wrap:wrap"><div><h2 class="h2">Clientes sumidos</h2><p class="small muted">Ordenados por fidelidade · chame com 1 toque</p></div>
+    <button class="btn wa sm" data-a="winAll">${ic('send')} Chamar todos (${L.filter(c=>!S.contacted.includes(c.n)).length})</button></div>
+    <table><tr><th>Cliente</th><th>Sumido há</th><th>Visitas</th><th></th></tr>
+    ${L.map((c,i)=>`<tr><td><b>${c.n}</b><div class="tiny muted">${c.svc} com ${c.b.name}</div></td><td><span class="chip ${c.days>60?'bad':'warn'}">${c.days} dias</span></td><td>${c.visits}</td>
+      <td style="text-align:right">${S.contacted.includes(c.n)?`<span class="chip ok">${ic('check')} Enviado</span>`:`<button class="btn ghost sm" data-a="winOne" data-v="${i}">${ic('wa')} Chamar</button>`}</td></tr>`).join('')}</table></div>
+  <div class="card c5"><h2 class="h2">Melhores clientes</h2><p class="small muted">Candidatos ideais para o Clube</p>
+    <table><tr><th>Cliente</th><th>Visitas</th><th>Gasto</th></tr>
+    ${top.map(c=>`<tr><td><b>${c.n}</b> ${c.plan?'<span class="chip dark">Clube</span>':''}</td><td>${c.visits}</td><td>${brl(c.spent)}</td></tr>`).join('')}</table></div>`;
+}
+function oFin(){
+  const st=stats(), days=[...Array(7)].map((_,i)=>addDays(i-6));
+  const vals=days.map(d=>d.getDay()===0?0:Math.round((d.getDay()===6?1.6:d.getDay()===5?1.3:.9)*(TID==='mk'?720:880)*(.85+(hash(TID+ymd(d))%30)/100)));
+  const max=Math.max(...vals);
+  const com=T.barbers.map(b=>{const h=hash(TID+b.id);const cuts=60+h%45;const rev=Math.round(cuts*svc('combo').price*.72);return {b,cuts,rev,com:Math.round(rev*.5)}});
+  return `
+  <div class="card kpi dark c3"><span class="muted small">Faturamento do mês</span><div class="v">${brl(st.month)}</div><div class="d up">▲ 12% vs. mês passado</div></div>
+  <div class="card kpi c3"><span class="muted small">Receita recorrente (Clube)</span><div class="v">${brl(st.mrr)}</div><div class="d muted">${st.subs} assinantes · Pix Automático</div></div>
+  <div class="card kpi c3"><span class="muted small">Ticket médio</span><div class="v">${brl(st.ticket)}</div><div class="d up">▲ ${brl(6)} com serviços adicionais</div></div>
+  <div class="card kpi c3"><span class="muted small">Comissões a pagar</span><div class="v">${brl(com.reduce((a,c)=>a+c.com,0))}</div><div class="d muted">fechamento dia 5</div></div>
+  <div class="card c6"><h2 class="h2">Últimos 7 dias</h2><div class="bars">${vals.map((v,i)=>`<div><small>${v?brl(v).replace('R$ ',''):''}</small><i class="${v===max?'hi':''}" style="height:${v/max*100}%"></i><small>${DOW[days[i].getDay()]}</small></div>`).join('')}</div></div>
+  <div class="card c6"><h2 class="h2">Comissão por barbeiro</h2><p class="small muted">50% sobre serviços · calculado automaticamente</p>
+    <table><tr><th>Barbeiro</th><th>Atend.</th><th>Produziu</th><th>Comissão</th></tr>
+    ${com.map(c=>`<tr><td><span style="color:${c.b.c}">●</span> <b>${c.b.name}</b></td><td>${c.cuts}</td><td>${brl(c.rev)}</td><td><b>${brl(c.com)}</b></td></tr>`).join('')}</table></div>`;
+}
+function oSettings(){
+  const sw=[['reminder','Lembrete automático 2h antes','Com botão Confirmar / Remarcar no WhatsApp'],['confirm','Pedir confirmação de presença','Horário sem confirmação aparece em amarelo na agenda'],['waitlist','Lista de espera automática','Se alguém cancela, a vaga é oferecida na hora'],['winback','Reativar clientes sumidos','Mensagem automática após 30 dias sem voltar']];
+  const colors=[T.accent,'#d9774f','#b8485a','#6fb8a8','#6f8fe0','#9b7fd6','#151515'];
+  const st=stats();
+  return `
+  <div class="card c6"><h2 class="h2">Sua barbearia</h2>
+    <div class="setrow"><span class="small muted">Endereço</span><b class="small" style="text-align:right">${esc(T.address)}<br>${esc(T.city)}</b></div>
+    <div class="setrow"><span class="small muted">Link de agendamento</span><span class="linkbox">${ic('link')} cadeira.app/${TID}</span></div>
+    <div class="setrow"><span class="small muted">Funcionamento</span><b class="small" style="text-align:right">${T.hoursLabel.replace(/ · /g,'<br>')}</b></div>
+    <div class="setrow"><span class="small muted">Barbeiros</span><b class="small">${T.barbers.map(b=>b.name).join(', ')}</b></div>
+    <div class="setrow"><span class="small muted">Fidelidade</span><b class="small">${LOYALTY_GOAL} cortes = 1 grátis</b></div>
+    <div class="setrow" style="flex-wrap:wrap"><span class="small muted">Cor de destaque</span><div class="row">${colors.map(c=>`<button class="sw ${S.accent===c?'sel':''}" style="background:${c}" data-a="color" data-v="${c}" aria-label="cor ${c}"></button>`).join('')}</div></div>
+  </div>
+  <div class="card c6"><h2 class="h2">Automações do WhatsApp</h2>
+    ${sw.map(([k,t,d])=>`<div class="setrow"><div><b class="small">${t}</b><div class="tiny muted">${d}</div></div><button class="switch ${S.settings[k]?'on':''}" data-a="toggleSet" data-v="${k}" aria-label="${t}"></button></div>`).join('')}
+    <button class="btn ghost sm" style="margin-top:12px" data-a="go" data-v="chat">${ic('wa')} Ver prévia das mensagens</button>
+  </div>
+  <div class="card"><h2 class="h2">Planos do Clube</h2>
+    <table><tr><th>Plano</th><th>Preço</th><th>Cobre</th><th>Assinantes</th></tr>
+    ${T.plans.map((p,i)=>`<tr><td><b>${p.name}</b></td><td>${brl(p.price)}/mês</td><td class="small muted">${p.covers.map(c=>svc(c).name).join(', ')}</td><td>${i?Math.round(st.subs*.4):Math.round(st.subs*.6)}</td></tr>`).join('')}</table>
+    <button class="btn ghost sm" style="margin-top:14px" data-a="resetDemo">Reiniciar demonstração</button></div>`;
+}
+
+/* ============ MODAIS ============ */
+function modal(html){$('#modal').innerHTML=`<div class="ov" data-a="closeModal"><div class="sheet">${html}</div></div>`}
+function closeModal(){$('#modal').innerHTML=''}
+function fakeQR(seed){
+  const N=25,cells=[],F=[[0,0],[N-7,0],[0,N-7]];
+  const finder=(x,y)=>F.some(([fx,fy])=>{const dx=x-fx,dy=y-fy;if(dx<0||dy<0||dx>6||dy>6)return false;return dx===0||dy===0||dx===6||dy===6||(dx>=2&&dx<=4&&dy>=2&&dy<=4)});
+  const inF=(x,y)=>F.some(([fx,fy])=>x>=fx-1&&x<=fx+7&&y>=fy-1&&y<=fy+7);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=inF(x,y)?finder(x,y):hash(seed+x+'.'+y)%2===0;cells.push(`<i class="${k?'k':''}"></i>`)}
+  return `<div class="qrcode">${cells.join('')}</div>`;
+}
+
+/* ============ AÇÕES ============ */
+const A={
+  go:v=>go(v),
+  closeModal,
+  sendCode(){
+    LOGIN={name:$('#fName').value.trim(),phone:$('#fPhone').value.trim()};
+    if(!LOGIN.name){$('#fName').focus();$('#fName').style.boxShadow='inset 0 0 0 2px var(--bad)';return}
+    if(LOGIN.phone.replace(/\D/g,'').length<10){$('#fPhone').focus();$('#fPhone').style.boxShadow='inset 0 0 0 2px var(--bad)';return}
+    go('otp');
+  },
+  logout(){S.user=null;save();go('entry')},
+  newBook(){newBooking();go('book')},
+  pickVar(i){SD.v=+i;render()},
+  toggleAdd(id){const i=SD.add.indexOf(id);i>=0?SD.add.splice(i,1):SD.add.push(id);render()},
+  svcGo(){newBooking({services:[SD.id,...SD.add],variant:SD.v,step:2});go('book')},
+  fav(id){const i=S.fav.indexOf(id);i>=0?S.fav.splice(i,1):S.fav.push(id);save();render()},
+  async share(){const url=location.href.split('#')[0];
+    try{if(navigator.share){await navigator.share({title:T.name,url});return}await navigator.clipboard.writeText(url);push(T.name,'Link copiado. É só colar no WhatsApp.')}catch(e){}},
+  repeat(id){
+    const a=id?S.appts.find(x=>x.id===id):history()[0]; if(!a) return A.newBook();
+    newBooking({services:[...a.services],variant:a.variant,barber:a.barber,step:3});
+    if(!slotsFor(B.date,B.barber,B.services).length){const d=[...Array(10)].map((_,i)=>ymd(addDays(i))).find(d=>slotsFor(d,B.barber,B.services).length); if(d) B.date=d;}
+    go('book');
+  },
+  bStep(v){B.step=+v;render();window.scrollTo(0,0)},
+  toggleSvc(id){
+    const s=B.services, i=s.indexOf(id);
+    if(i>=0) s.splice(i,1); else {
+      if(id==='combo') B.services=s.filter(x=>x!=='corte'&&x!=='barba');
+      if((id==='corte'||id==='barba')&&s.includes('combo')) s.splice(s.indexOf('combo'),1);
+      B.services.push(id);
+    }
+    render();
+  },
+  pickBarber(id){B.barber=id;B.time=null;B.step=3;
+    if(!slotsFor(B.date,id,B.services).length){const d=[...Array(14)].map((_,i)=>ymd(addDays(i))).find(d=>slotsFor(d,id,B.services).length);if(d)B.date=d}
+    render();window.scrollTo(0,0)},
+  pickDay(d){B.date=d;B.time=null;render()},
+  pickTime(v){const [m,b]=v.split('|');B.time=+m;B.slotBarber=b;render()},
+  applyCoupon(){const v=($('#cup')?.value||'').trim().toUpperCase();
+    if(v===T.coupon.code){B.coupon=true;render();push(T.name,`Cupom ${T.coupon.code} aplicado: ${T.coupon.pct}% off.`)}
+    else push(T.name,'Cupom inválido ou expirado.')},
+  joinWait(){
+    S.waitlist={date:B.date,barber:B.barber,services:[...B.services]};save();
+    go('home');
+    setTimeout(()=>push('Lista de espera','Pronto! Se abrir vaga em '+dayLabel(S.waitlist.date).toLowerCase()+', você é avisado primeiro.'),400);
+    setTimeout(()=>{if(S.waitlist) A.simWait()},9000);
+  },
+  leaveWait(){S.waitlist=null;save();render()},
+  confirmBook(){
+    const t=totals();
+    if(B.reschedule){const old=S.appts.find(a=>a.id===B.reschedule); if(old) old.status='remarcado';}
+    const a={id:'a'+Date.now(),services:[...B.services],variant:B.variant,barber:B.slotBarber,date:B.date,time:B.time,status:'agendado',confirmed:false,plan:t.cov,free:t.free,price:t.total};
+    S.appts.push(a); if(t.free) S.rewards--;
+    const b=barber(a.barber);
+    S.chat.push({from:'bot',t:Date.now(),text:`✅ ${B.reschedule?'Horário remarcado':'Agendamento confirmado'}!\n✂️ ${svcNames(a.services,a.variant)} com ${b.name}\n📅 ${dayLabel(a.date)}, às ${hm(a.time)}\n📍 ${T.address} · ${T.city}\n\nTe lembro 2h antes. Para mudar, toque abaixo.`,
+      buttons:[{l:'Remarcar',a:'reschedule',v:a.id},{l:'Cancelar horário',a:'cancelAppt',v:a.id}]});
+    S.unread++; B=null; SD=null; save(); go('done/'+a.id);
+  },
+  confirmAppt(id,el){
+    const a=S.appts.find(x=>x.id===id); if(!a) return; a.confirmed=true;
+    if(el?.dataset.m!=null){S.chat[el.dataset.m].used=true; me('Confirmo ✅'); S.chat.push({from:'bot',t:Date.now(),text:`Fechou! O ${barber(a.barber).name} te espera às ${hm(a.time)}. 💈`})}
+    save(); render(); if(R.v!=='chat') push(T.name,'Presença confirmada. Até já! 💈');
+  },
+  reschedule(id){const a=S.appts.find(x=>x.id===id); if(!a||!active(a)){push(T.name,'Esse horário não está mais ativo.');return}
+    newBooking({services:[...a.services],variant:a.variant,barber:a.barber,step:3,date:a.date,reschedule:id}); go('book')},
+  cancelAppt(id){
+    const a=S.appts.find(x=>x.id===id); if(!a||!active(a)){push(T.name,'Esse horário já foi cancelado.');return}
+    modal(`<h2 class="h2">Cancelar horário?</h2><p class="muted" style="margin-top:6px">${dayLabel(a.date)} às ${hm(a.time)} com ${barber(a.barber).name}. A vaga vai para quem está na lista de espera.</p>
+      <div style="display:grid;gap:10px;margin-top:20px"><button class="btn ghost big" data-a="reschedule" data-v="${id}">Prefiro remarcar</button><button class="btn big" style="background:var(--bad);color:#fff" data-a="doCancel" data-v="${id}">Cancelar mesmo</button></div>`);
+  },
+  doCancel(id){const a=S.appts.find(x=>x.id===id);a.status='cancelado';closeModal();
+    S.chat.push({from:'bot',t:Date.now(),text:`Horário de ${dayLabel(a.date).toLowerCase()} às ${hm(a.time)} cancelado. Quando quiser, é só agendar de novo. 👊`});save();render()},
+  late(id){
+    modal(`<h2 class="h2">${ic('run')} Vai atrasar?</h2><p class="muted" style="margin-top:6px">Escolha quanto tempo. Abrimos o WhatsApp da barbearia com a mensagem pronta.</p>
+      <div class="grid2" style="margin-top:18px">${[5,10,15,20].map(n=>`<button class="btn ghost big" data-a="sendLate" data-v="${id}|${n}">${n} min</button>`).join('')}</div>`);
+  },
+  sendLate(v){const [id,n]=v.split('|');const a=S.appts.find(x=>x.id===id);closeModal();if(!a)return;
+    window.open(waLink(`Oi, ${barber(a.barber).name}! Aqui é ${S.user.name}. Vou atrasar uns ${n} min para o meu horário das ${hm(a.time)} 🙏`),'_blank','noopener')},
+  finish(id){
+    const a=S.appts.find(x=>x.id===id); a.status='concluido';
+    S.stamps++; let msg=`Valeu pela visita! Carimbo ${S.stamps}/${LOYALTY_GOAL} no seu cartão fidelidade. ✂️`;
+    if(S.stamps>=LOYALTY_GOAL){S.stamps=0;S.rewards++;msg=`🎉 Cartão completo! Seu próximo corte é GRÁTIS. Já fica aplicado no próximo agendamento.`}
+    else if(S.stamps===LOYALTY_GOAL-1) msg+=`\nFalta só 1 para o corte grátis! 🎁`;
+    save(); bot(msg);
+  },
+  subscribe(id){
+    const p=T.plans.find(x=>x.id===id);
+    modal(`<span class="chip dark">${ic('crown')} ${p.name}</span><h2 class="h2" style="margin-top:12px;font-size:22px">${brl(p.price)}/mês no Pix Automático</h2>
+      <p class="small muted" style="margin-top:6px">Autorize uma vez no app do seu banco. Todo mês a cobrança cai sozinha, sem boleto e sem cartão. Cancele quando quiser.</p>
+      ${fakeQR(id+TID)}
+      <button class="btn ghost full" data-a="copyPix">Copiar código Pix</button>
+      <button class="btn primary big" style="margin-top:10px" data-a="paid" data-v="${id}">${ic('check')} Simular pagamento aprovado</button>`);
+  },
+  copyPix(){push('Pix','Código copiado (demonstração).')},
+  paid(id){S.plan=id;closeModal();save();bot(`👑 Bem-vindo ao ${planObj().name}!\nSua assinatura está ativa. Os serviços do plano já aparecem como "incluso" na hora de agendar.`)},
+  cancelPlan(){S.plan=null;save();render();push(T.name,'Assinatura cancelada. Você pode voltar quando quiser.')},
+  ics(id){
+    const a=S.appts.find(x=>x.id===id); const d=a.date.replace(/-/g,''); const s=hm(a.time).replace(':','')+'00', e=hm(a.time+svcDur(a.services)).replace(':','')+'00';
+    const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Cadeira//PT\r\nBEGIN:VEVENT\r\nUID:${a.id}@cadeira\r\nDTSTART:${d}T${s}\r\nDTEND:${d}T${e}\r\nSUMMARY:${svcNames(a.services,a.variant)} - ${T.name}\r\nLOCATION:${T.maps}\r\nBEGIN:VALARM\r\nTRIGGER:-PT2H\r\nACTION:DISPLAY\r\nDESCRIPTION:Corte\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+    const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); const l=document.createElement('a'); l.href=url; l.download='corte.ics'; l.click();
+  },
+  simReminder(){
+    const a=upcoming()[0]; if(!a) return;
+    bot(`⏰ Lembrete: seu horário é ${dayLabel(a.date).toLowerCase()} às ${hm(a.time)}\n✂️ ${svcNames(a.services,a.variant)} com ${barber(a.barber).name}\n\nVocê confirma presença?`,
+      [{l:'Confirmo ✅',a:'confirmAppt',v:a.id},{l:'Remarcar',a:'reschedule',v:a.id},{l:'Vou atrasar',a:'late',v:a.id}]);
+  },
+  simWait(){
+    const w=S.waitlist||{date:ymd(addDays(1)),barber:'any',services:history()[0]?.services||['corte']};
+    const ids=w.barber==='any'?T.barbers.map(b=>b.id):[w.barber];
+    if(isClosed(w.date)) w.date=[...Array(7)].map((_,i)=>ymd(addDays(i+1))).find(d=>!isClosed(d));
+    const [o,c]=hrs(w.date);
+    const start=Math.max(o*60, w.date===ymd(new Date())?Math.ceil((nowMin()+60)/30)*30:16*60);
+    const m=Math.min(start,c*60-dur30(w.services)); const b=ids[0];
+    S.offer={date:w.date,time:m,barber:b,services:w.services};
+    bot(`⚡ Vagou um horário!\n${dayLabel(w.date)} às ${hm(m)} com ${barber(b).name}\n${svcNames(w.services)}\n\nVocê tem prioridade por 10 minutos. Quer?`,
+      [{l:'Quero esse horário',a:'takeOffer',v:'1'},{l:'Não dessa vez',a:'skipOffer',v:'1'}]);
+  },
+  takeOffer(_,el){
+    const o=S.offer; if(!o) return; if(el?.dataset.m!=null) S.chat[el.dataset.m].used=true;
+    const cov=coveredByPlan(o.services);
+    const a={id:'a'+Date.now(),services:o.services,barber:o.barber,date:o.date,time:o.time,status:'agendado',confirmed:true,plan:cov,price:cov?0:svcPrice(o.services)};
+    S.appts.push(a); S.waitlist=null; S.offer=null; me('Quero esse horário');
+    S.chat.push({from:'bot',t:Date.now(),text:`✅ É seu! ${dayLabel(a.date)} às ${hm(a.time)} com ${barber(a.barber).name}. Já está confirmado.`});
+    save(); render();
+  },
+  skipOffer(_,el){if(el?.dataset.m!=null) S.chat[el.dataset.m].used=true; me('Não dessa vez'); S.chat.push({from:'bot',t:Date.now(),text:'Sem problema, a vaga vai para o próximo da fila. Continuo de olho pra você. 👀'});S.offer=null;save();render()},
+  simWinback(){
+    const l=history()[0]; const b=barber(l?.barber||T.barbers[0].id);
+    bot(`Fala, ${firstName()}! Aqui é o ${b.name} ✂️\nJá faz um mês desde o seu último corte. Bora manter o visual em dia?`,[{l:'Agendar o mesmo de novo',a:'repeat',v:l?.id||''},{l:'Ver horários',a:'newBook',v:''}]);
+  },
+  winOne(i){
+    const c=lostClients()[+i];
+    modal(`<h2 class="h2">${ic('wa')} Chamar ${c.n}</h2><p class="small muted" style="margin-top:4px">Mensagem pronta e personalizada. Edite se quiser.</p>
+      <textarea id="wbText" style="margin-top:14px">${esc(winbackMsg(c))}</textarea>
+      <div class="grid2" style="margin-top:14px"><button class="btn ghost" data-a="closeModal">Agora não</button><button class="btn wa" data-a="winSend" data-v="${i}">${ic('send')} Enviar</button></div>`);
+  },
+  winSend(i){const c=lostClients()[+i]; const t=$('#wbText').value; S.contacted.push(c.n); save(); closeModal(); render();
+    window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')},
+  winAll(){const L=lostClients().filter(c=>!S.contacted.includes(c.n)); if(!L.length){push('Reativação','Todos desta lista já foram chamados.');return}
+    S.contacted.push(...L.map(c=>c.n)); save(); render(); push('Campanha enviada',`${L.length} mensagens personalizadas na fila do WhatsApp.`)},
+  toggleSet(k){S.settings[k]=!S.settings[k];save();render()},
+  color(c){S.accent=c;save();applyTheme();render()},
+  resetDemo(){localStorage.removeItem(KEY);S=fresh();applyTheme();B=null;SD=null;go('entry')},
+};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]'); if(!el) return;
+  if(el.classList.contains('ov') && e.target.closest('.sheet')) return;
+  const fn=A[el.dataset.a]; if(!fn) return;
+  if(el.closest('.sheet') && !['closeModal','paid','copyPix','winSend','doCancel','sendLate'].includes(el.dataset.a)) closeModal();
+  fn(el.dataset.v, el);
+});
+
+{const [v,a]=location.hash.slice(1).split('/'); R={v:v||'entry',arg:a}; render();}
+</script>
+</body>
+</html>
