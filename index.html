@@ -290,6 +290,18 @@ textarea{width:100%;min-height:130px;background:var(--card);border:0;box-shadow:
 .agenda{display:grid;gap:8px;margin-top:14px;max-height:460px;overflow:auto}
 .ag{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg)}
 .ag.you{box-shadow:inset 0 0 0 2px var(--accent)}
+.ag.lunch{background:repeating-linear-gradient(135deg,var(--bg) 0 8px,#00000008 8px 16px)}
+.field select{width:100%;height:56px;margin-top:6px;background:var(--card);border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:18px;padding:0 16px;font:inherit;font-size:16px;outline:none;color:inherit;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.field select:focus{box-shadow:inset 0 0 0 2px var(--dark)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.ferr{color:var(--bad);font-size:13px;font-weight:700;margin-top:12px;min-height:1em}
+.tsel{height:38px;border:0;border-radius:12px;padding:0 10px;font:inherit;font-size:14px;font-weight:700;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);color:inherit}
+.fx{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.fx:last-of-type{border:0}
+.fx .when{width:58px;height:58px;border-radius:16px;background:var(--dark);color:#fff;display:grid;place-content:center;text-align:center;line-height:1.1}
+.fx .when small{font-size:11px;text-transform:uppercase;color:var(--accent);font-weight:800}
+.fx.off{opacity:.55}
+.prev{background:var(--soft);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:13px}
 .ag .t{font-weight:800}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
@@ -465,11 +477,21 @@ function fresh(){
       {id:'h3',services:['corte','sombra'],barber:T.barbers[1].id,date:past(58),time:18*60,status:'concluido',price:svcPrice(['corte','sombra'])},
     ],
     chat:[], waitlist:null, contacted:[],
+    breaks:defaultBreaks(), recur:defaultRecur(),
   };
+}
+function defaultBreaks(){return Object.fromEntries(T.barbers.map((b,i)=>[b.id,{on:true,from:(12+i)*60,to:(13+i)*60}]))}
+function defaultRecur(){
+  const b=T.barbers[0].id, nextDow=dow=>{for(let i=0;i<7;i++){const d=addDays(i);if(d.getDay()===dow)return ymd(d)}};
+  return [
+    {id:'r1',client:'Bruno M.',phone:'(19) 99812-4410',barber:b,services:['corte'],dow:5,time:8*60,every:1,start:nextDow(5),on:true},
+    {id:'r2',client:'Felipe A.',phone:'(19) 99107-2283',barber:T.barbers[1].id,services:['corte','sombra'],dow:6,time:9*60,every:2,start:nextDow(6),on:true},
+  ];
 }
 // ?reset na URL zera a demonstração (e some da barra de endereço)
 if(qs.has('reset')){ localStorage.removeItem(KEY); qs.delete('reset'); window.history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:'')+location.hash); }
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.fav) S=fresh();
+if(!S.breaks) S.breaks=defaultBreaks(); if(!S.recur) S.recur=defaultRecur();
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 function applyTheme(){
   document.documentElement.style.setProperty('--accent',S.accent);
@@ -483,8 +505,20 @@ const hrs = date => T.hours[toDate(date).getDay()] || null;
 const isClosed = date => !hrs(date);
 const todayHrs = () => hrs(ymd(new Date())) || [8,19]; // painel: usa um dia padrão quando hoje está fechado
 const active = a => a.status==='agendado';
+/* almoço por barbeiro (todos os dias de funcionamento) */
+const inBreak = (bid,m) => {const b=S.breaks?.[bid]; return !!(b&&b.on&&m>=b.from&&m<b.to)};
+/* cliente fixo: toda semana / a cada 2 ou 4 semanas, a partir de start (já cai no dia da semana certo) */
+function recurOn(r,date){
+  if(r.on===false||date<r.start) return false;
+  const d=toDate(date); if(d.getDay()!==r.dow) return false;
+  return Math.round((d-toDate(r.start))/864e5/7)%r.every===0;
+}
+const recurAt = (bid,date) => (S.recur||[]).filter(r=>r.barber===bid&&recurOn(r,date));
+const nextDates = (r,n=4,from=ymd(new Date())) => {const out=[];let d=toDate(r.start>from?r.start:from);for(let i=0;i<120&&out.length<n;i++){const k=ymd(d);if(recurOn({...r,on:true},k))out.push(k);d=addDays(1,d)}return out};
 function chunkBusy(bid,date,m){
   if(S.appts.some(a=>active(a)&&a.barber===bid&&a.date===date&&m>=a.time&&m<a.time+dur30(a.services))) return true;
+  if(inBreak(bid,m)) return true;
+  if(recurAt(bid,date).some(r=>m>=r.time&&m<r.time+dur30(r.services))) return true;
   const dow=toDate(date).getDay();
   const rate = date===ymd(new Date())?58 : dow===6?72 : dow===5?55 : 34;
   return hash(TID+bid+date+m)%100 < rate;
@@ -851,6 +885,10 @@ function ownerToday(){
   T.barbers.forEach(b=>{
     const [o,c]=todayHrs();
     for(let m=o*60;m<c*60;m+=30){
+      const br=S.breaks?.[b.id]; if(br&&br.on&&m===br.from){list.push({m,b,lunch:true,end:br.to});continue}
+      if(inBreak(b.id,m)) continue;
+      const fx=recurAt(b.id,d).find(r=>m>=r.time&&m<r.time+dur30(r.services));
+      if(fx){if(fx.time===m) list.push({m,b,client:fx.client,svc:svcNames(fx.services),price:svcPrice(fx.services),fixo:true,st:m+30<=now?'concluido':'confirmado'});continue}
       const mine=S.appts.find(a=>(active(a)||a.status==='concluido')&&a.date===d&&a.barber===b.id&&a.time===m);
       if(mine){list.push({m,b,client:S.user?.name||'Cliente',svc:svcNames(mine.services,mine.variant),price:mine.price||0,st:mine.status==='concluido'?'concluido':mine.confirmed?'confirmado':'aguardando',you:true,plan:mine.plan});continue}
       if(S.appts.some(a=>active(a)&&a.date===d&&a.barber===b.id&&m>a.time&&m<a.time+dur30(a.services))) continue;
@@ -907,8 +945,8 @@ function vOwnerAuth(){
 }
 function vOwner(){
   const tab=R.arg||'hoje';
-  const tabs=[['hoje','cal','Hoje'],['clientes','users','Clientes'],['financeiro','money','Financeiro'],['ajustes','gear','Ajustes']];
-  const body={hoje:oToday,clientes:oClients,financeiro:oFin,ajustes:oSettings}[tab]();
+  const tabs=[['hoje','cal','Hoje'],['horarios','clock','Horários'],['clientes','users','Clientes'],['financeiro','money','Financeiro'],['ajustes','gear','Ajustes']];
+  const body=({hoje:oToday,horarios:oHours,clientes:oClients,financeiro:oFin,ajustes:oSettings}[tab]||oToday)();
   const d=new Date();
   return `<div class="otop"><div class="row"><div class="logo">${T.short}</div><div><p class="small muted">Painel do dono · ${DOW[d.getDay()]}, ${d.getDate()} de ${MON[d.getMonth()]}</p><h1 class="h1" style="font-size:24px">${esc(T.name)}</h1></div></div>
     <div class="row" style="flex-wrap:wrap"><span class="linkbox">${ic('link')} cadeira.app/${TID}</span><button class="btn primary sm" data-a="go" data-v="entry">Ver app do cliente</button><button class="btn ghost sm" data-a="ownerLogout" title="Sair do painel">${ic('logout')} Sair</button></div></div>
@@ -916,7 +954,7 @@ function vOwner(){
   <div class="ogrid fade-in">${body}</div>`;
 }
 function oToday(){
-  const L=ownerToday(), st=stats();
+  const L=ownerToday().filter(x=>!x.lunch), LA=ownerToday(), st=stats();
   const done=L.filter(x=>x.st==='concluido'), rev=done.reduce((a,x)=>a+x.price,0);
   const pend=L.filter(x=>x.st==='aguardando').length, miss=L.filter(x=>x.st==='faltou').length;
   const color={concluido:'var(--muted)',confirmado:'var(--ok)',aguardando:'var(--warn)',faltou:'var(--bad)'};
@@ -928,8 +966,8 @@ function oToday(){
   <div class="card kpi c3"><span class="muted small">Faltas no mês</span><div class="v">${pct(st.noShow)}</div><div class="d up">▼ era ${pct(st.noShowBefore)} antes dos lembretes</div></div>
   <div class="card kpi c3"><span class="muted small">Assinantes do Clube</span><div class="v">${st.subs}</div><div class="d up">${brl(st.mrr)}/mês garantidos</div></div>
   <div class="card c7"><div class="row between" style="flex-wrap:wrap"><h2 class="h2">Agenda do dia</h2><span class="small muted">${pend} aguardando confirmação${miss?` · ${miss} falta`:''}</span></div>
-    <div class="agenda">${L.map(x=>`<div class="ag ${x.you?'you':''}"><span class="t">${hm(x.m)}</span>
-      <div><b>${esc(x.client)}</b>${x.you?' <span class="chip acc">pelo app agora</span>':''}${x.plan?' <span class="chip dark">Clube</span>':''}<div class="small muted">${x.svc} · <span style="color:${x.b.c}">●</span> ${x.b.name}</div></div>
+    <div class="agenda">${LA.map(x=>x.lunch?`<div class="ag lunch"><span class="t">${hm(x.m)}</span><div><b>Almoço</b><div class="small muted">até ${hm(x.end)} · <span style="color:${x.b.c}">●</span> ${x.b.name}</div></div><span class="small muted">bloqueado</span></div>`:`<div class="ag ${x.you?'you':''}"><span class="t">${hm(x.m)}</span>
+      <div><b>${esc(x.client)}</b>${x.you?' <span class="chip acc">pelo app agora</span>':''}${x.plan?' <span class="chip dark">Clube</span>':''}${x.fixo?` <span class="chip acc">${ic('repeat')} Fixo</span>`:''}<div class="small muted">${x.svc} · <span style="color:${x.b.c}">●</span> ${x.b.name}</div></div>
       <span class="small" style="color:${color[x.st]};font-weight:700"><span class="dot" style="background:${color[x.st]}"></span> ${label[x.st]}</span></div>`).join('')||'<p class="muted">Sem atendimentos hoje.</p>'}</div></div>
   <div class="c5" style="display:grid;gap:14px;align-content:start">
     <div class="card"><h2 class="h2">Horários de pico</h2><p class="small muted">Ocupação média por hora · ideal para promoções nos horários vazios</p>
@@ -940,6 +978,187 @@ function oToday(){
       <div class="setrow"><span class="small">Receita salva (faltas evitadas)</span><b class="up">${brl(st.saved)}</b></div>
     </div>
   </div>`;
+}
+/* --- Horários: clientes fixos + almoço --- */
+const DOWL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const dowName = d => DOWL[d].toLowerCase()+(d===0||d===6?'':'-feira');
+const recurLabel = r => r.every===1 ? `${r.dow===0||r.dow===6?'Todo':'Toda'} ${dowName(r.dow)} às ${hm(r.time)}` : `A cada ${r.every} semanas, ${dowName(r.dow)} às ${hm(r.time)}`;
+const dShort = k => {const d=toDate(k);return `${DOW[d.getDay()]} ${d.getDate()}/${MON[d.getMonth()]}`};
+const openDows = () => [1,2,3,4,5,6,0].filter(d=>T.hours[d]);
+const timeOpts = (from,to,sel) => {let o='';for(let m=from;m<=to;m+=30)o+=`<option value="${m}" ${m===sel?'selected':''}>${hm(m)}</option>`;return o};
+function oHours(){
+  const L=[...S.recur].sort((a,b)=>((a.dow+6)%7)-((b.dow+6)%7)||a.time-b.time);
+  const fx=L.map(r=>{const b=barber(r.barber), nx=nextDates(r,1)[0], lunch=[...Array(dur30(r.services)/30)].some((_,i)=>inBreak(r.barber,r.time+i*30));
+    return `<div class="fx ${r.on===false?'off':''}"><div class="when"><small>${DOW[r.dow]}</small><b>${hm(r.time)}</b></div>
+      <div><div class="row between" style="gap:8px;flex-wrap:wrap"><b>${esc(r.client)}</b>${r.on===false?'<span class="chip">Pausado</span>':`<span class="chip ok">Próximo: ${nx?dShort(nx):'-'}</span>`}</div>
+        <div class="small muted">${recurLabel(r)} · ${svcNames(r.services)} · <span style="color:${b?.c}">●</span> ${b?.name||''}</div>
+        ${lunch&&r.on!==false?`<div class="tiny" style="color:var(--warn);font-weight:700;margin-top:4px">Atenção: cai no horário de almoço do ${b.name}</div>`:''}
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn ghost sm" data-a="recurEdit" data-v="${r.id}">Editar</button>
+          <button class="btn ghost sm" data-a="recurPause" data-v="${r.id}">${r.on===false?'Retomar':'Pausar'}</button>
+          <button class="btn ghost sm" data-a="recurDel" data-v="${r.id}" style="color:var(--bad)">Remover</button></div></div></div>`}).join('');
+  const week=[...Array(14)].map((_,i)=>ymd(addDays(i))).flatMap(d=>S.recur.filter(r=>recurOn(r,d)).sort((a,b)=>a.time-b.time).map(r=>({d,r}))).slice(0,8);
+  return `
+  <div class="card c7"><div class="row between" style="flex-wrap:wrap;gap:10px"><div><h2 class="h2">${ic('repeat')} Clientes fixos</h2><p class="small muted">O horário fica reservado sozinho e não aparece para outros clientes no app. O cliente fixo recebe lembrete no WhatsApp.</p></div>
+    <button class="btn primary sm" data-a="recurNew">+ Novo cliente fixo</button></div>
+    ${fx||'<p class="muted" style="margin-top:14px">Nenhum cliente fixo ainda. Ex.: toda sexta às 8h.</p>'}</div>
+  <div class="c5" style="display:grid;gap:14px;align-content:start">
+    <div class="card"><h2 class="h2">${ic('clock')} Horário de almoço</h2><p class="small muted">Nesse intervalo ninguém consegue agendar com o barbeiro.</p>
+      ${T.barbers.map(b=>{const br=S.breaks[b.id]||{on:false,from:720,to:780};return `<div class="setrow" style="flex-wrap:wrap">
+        <div><b class="small"><span style="color:${b.c}">●</span> ${b.name}</b><div class="tiny muted">${br.on?`${hm(br.from)} às ${hm(br.to)} · ${br.to-br.from} min`:'Sem pausa para almoço'}</div></div>
+        <div class="row" style="gap:6px">${br.on?`<select class="tsel" data-brk="${b.id}" data-k="from" aria-label="Início do almoço de ${b.name}">${timeOpts(10*60,16*60,br.from)}</select><span class="small muted">às</span><select class="tsel" data-brk="${b.id}" data-k="to" aria-label="Fim do almoço de ${b.name}">${timeOpts(br.from+30,17*60,br.to)}</select>`:''}
+          <button class="switch ${br.on?'on':''}" data-a="toggleBreak" data-v="${b.id}" aria-label="Almoço de ${b.name}"></button></div></div>`}).join('')}</div>
+    <div class="card"><h2 class="h2">Próximas 2 semanas</h2><p class="small muted">Horários fixos já reservados</p>
+      ${week.map(({d,r})=>`<div class="setrow"><span class="small"><b>${dShort(d)}</b> · ${hm(r.time)}</span><span class="small muted">${esc(r.client)} · ${barber(r.barber)?.name}</span></div>`).join('')||'<p class="small muted" style="margin-top:10px">Nada reservado.</p>'}</div>
+  </div>`;
+}
+/* formulário do cliente fixo (folha) */
+let RF=null;
+function recurForm(r){
+  RF=r?{...r}:{id:null,client:'',phone:'',barber:T.barbers[0].id,services:['corte'],dow:5,time:8*60,every:1};
+  if(!T.hours[RF.dow]) RF.dow=openDows()[0];
+  modal(`<h2 class="h2">${ic('repeat')} ${r?'Editar':'Novo'} cliente fixo</h2><p class="small muted" style="margin-top:4px">Ex.: toda sexta às 8h com o ${T.barbers[0].name}.</p>
+    <label class="field"><span>Nome do cliente</span><input id="rName" placeholder="Nome e sobrenome" value="${esc(RF.client)}"></label>
+    <label class="field"><span>WhatsApp do cliente</span><input id="rPhone" inputmode="tel" placeholder="(19) 9 0000-0000" value="${esc(RF.phone)}"></label>
+    <div class="f2"><label class="field"><span>Barbeiro</span><select id="rBarber">${T.barbers.map(b=>`<option value="${b.id}" ${b.id===RF.barber?'selected':''}>${b.name}</option>`).join('')}</select></label>
+    <label class="field"><span>Serviço</span><select id="rSvc">${T.services.map(x=>`<option value="${x.id}" ${x.id===RF.services[0]?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label></div>
+    <div class="f2"><label class="field"><span>Dia da semana</span><select id="rDow">${openDows().map(d=>`<option value="${d}" ${d===RF.dow?'selected':''}>${DOWL[d]}</option>`).join('')}</select></label>
+    <label class="field"><span>Horário</span><select id="rTime"><option value="${RF.time}">${hm(RF.time)}</option></select></label></div>
+    <label class="field"><span>Repetir</span><select id="rEvery">${[[1,'Toda semana'],[2,'A cada 2 semanas'],[4,'A cada 4 semanas']].map(([v,l])=>`<option value="${v}" ${v===RF.every?'selected':''}>${l}</option>`).join('')}</select></label>
+    <div class="prev" id="rPrev"></div><div class="ferr" id="rErr"></div>
+    <div class="grid2" style="margin-top:10px"><button class="btn ghost" data-a="closeModal">Cancelar</button><button class="btn primary" data-a="recurSave">Salvar</button></div>`);
+  recurSync();
+  if(!r&&recurProblem(RF)){const t=[...$('#rTime').options].map(o=>+o.value).find(m=>!recurProblem({...RF,time:m})); if(t!=null){$('#rTime').value=t; recurSync()}}
+}
+function recurRead(){
+  const svcId=$('#rSvc').value, keep=RF.services[0]===svcId?RF.services:[svcId];
+  return {...RF,client:$('#rName').value.trim(),phone:$('#rPhone').value.trim(),barber:$('#rBarber').value,services:keep,dow:+$('#rDow').value,time:+$('#rTime').value,every:+$('#rEvery').value};
+}
+function recurSync(){
+  const r=recurRead(), [o,c]=T.hours[r.dow], dur=dur30(r.services);
+  if(r.time<o*60||r.time+dur>c*60) r.time=o*60;
+  $('#rTime').innerHTML=timeOpts(o*60,c*60-dur,r.time); RF=r;
+  const nx=nextDates({...r,on:true,start:nextStart(r)},4);
+  $('#rPrev').innerHTML=`<b>${recurLabel(r)}</b> · ${svcNames(r.services)} · ${brl(svcPrice(r.services))}<br><span class="muted">Próximas datas: ${nx.map(dShort).join(', ')}</span>`;
+  $('#rErr').textContent=recurProblem(r)||'';
+}
+const nextStart = r => {for(let i=0;i<7;i++){const d=addDays(i);if(d.getDay()===r.dow&&(i>0||r.time>nowMin()))return ymd(d)}return ymd(addDays(7))};
+function recurProblem(r){
+  const dur=dur30(r.services), b=barber(r.barber), br=S.breaks[r.barber];
+  for(let m=r.time;m<r.time+dur;m+=30) if(inBreak(r.barber,m)) return `Esse horário cai no almoço do ${b.name} (${hm(br.from)} às ${hm(br.to)}).`;
+  const clash=S.recur.find(x=>x.id!==r.id&&x.on!==false&&x.barber===r.barber&&x.dow===r.dow&&r.time<x.time+dur30(x.services)&&x.time<r.time+dur);
+  if(clash) return `${b.name} já tem ${clash.client} fixo nesse horário.`;
+  return '';
+}
+
+/* --- Relatório em PDF (dados fictícios determinísticos + atendimentos reais do protótipo) --- */
+function dayData(date){
+  const out=[], H=hrs(date), today=ymd(new Date()); if(!H||date>today) return out;
+  const dw=toDate(date).getDay(), rate=dw===6?64:dw===5?56:42;
+  const pool=['corte','corte','corte','combo','barba','corte','pezinho','quimica','corte','barba','sombra','corte'];
+  T.barbers.forEach(b=>{
+    for(let m=H[0]*60;m<H[1]*60;){
+      if(date===today&&m+30>nowMin()) break;
+      if(inBreak(b.id,m)){m+=30;continue}
+      const real=S.appts.find(a=>a.status==='concluido'&&a.date===date&&a.barber===b.id&&a.time===m);
+      if(real){out.push({date,m,b:b.id,services:real.services,price:real.price||0,st:'concluido',plan:!!real.plan});m+=dur30(real.services);continue}
+      const fx=recurAt(b.id,date).find(r=>r.time===m);
+      if(fx){out.push({date,m,b:b.id,services:fx.services,price:svcPrice(fx.services),st:'concluido',fixo:true});m+=dur30(fx.services);continue}
+      const h=hash(TID+'r'+b.id+date+m);
+      if(h%100<rate){const ids=[pool[(h>>>4)%pool.length]], plan=(h>>>9)%6===0&&ids[0]!=='quimica', miss=(h>>>13)%26===0;
+        out.push({date,m,b:b.id,services:ids,price:plan||miss?0:svcPrice(ids),st:miss?'faltou':'concluido',plan});m+=dur30(ids)}
+      else m+=30;
+    }
+  });
+  return out;
+}
+function periodData(from,to,bid){
+  const days=[];for(let d=toDate(from);ymd(d)<=to;d=addDays(1,d))days.push(ymd(d));
+  const rows=days.flatMap(dayData).filter(x=>!bid||bid==='all'||x.b===bid);
+  const ok=rows.filter(x=>x.st==='concluido'), paid=ok.filter(x=>!x.plan), rev=ok.reduce((a,x)=>a+x.price,0);
+  const by=key=>{const m=new Map();rows.forEach(x=>{const k=key(x);const o=m.get(k)||{k,n:0,miss:0,plan:0,rev:0};
+    if(x.st==='concluido'){o.n++;o.rev+=x.price;if(x.plan)o.plan++}else o.miss++;m.set(k,o)});return [...m.values()]};
+  return {days,rows,ok:ok.length,miss:rows.length-ok.length,rev,ticket:paid.length?rev/paid.length:0,plan:ok.length-paid.length,
+    barbers:by(x=>x.b).sort((a,b)=>b.rev-a.rev), services:by(x=>x.services[0]).sort((a,b)=>b.n-a.n),
+    perDay:days.map(d=>{const r=ok.filter(x=>x.date===d);return {d,n:r.length,rev:r.reduce((a,x)=>a+x.price,0)}})};
+}
+function periods(){
+  const t=new Date(), out=[], mon=addDays(-((t.getDay()+6)%7));
+  const dm=d=>`${d.getDate()}/${pad2(d.getMonth()+1)}`;
+  for(let i=0;i<5;i++){const a=addDays(-7*i,mon), b=addDays(6,a);
+    out.push({id:'w'+i,kind:'Semana',label:`${i===0?'Esta semana':i===1?'Semana passada':'Semana'} (${dm(a)} a ${dm(b)})`,from:ymd(a),to:i===0?ymd(t):ymd(b),
+      title:`Semana de ${a.getDate()} de ${MON[a.getMonth()]} a ${b.getDate()} de ${MON[b.getMonth()]} de ${b.getFullYear()}`,file:'semana-'+ymd(a)})}
+  for(let i=0;i<4;i++){const a=new Date(t.getFullYear(),t.getMonth()-i,1,12), b=new Date(t.getFullYear(),t.getMonth()-i+1,0,12);
+    const nm=a.toLocaleDateString('pt-BR',{month:'long'}), N=nm[0].toUpperCase()+nm.slice(1);
+    out.push({id:'m'+i,kind:'Mês',label:i===0?`Este mês (${N})`:`${N} de ${a.getFullYear()}`,from:ymd(a),to:i===0?ymd(t):ymd(b),title:`${N} de ${a.getFullYear()}`,file:'mes-'+ymd(a).slice(0,7),month:true})}
+  return out;
+}
+function reportForm(){
+  const P=periods(), opt=p=>`<option value="${p.id}" ${p.id==='w1'?'selected':''}>${p.label}</option>`;
+  modal(`<h2 class="h2">${ic('chart')} Relatório em PDF</h2><p class="small muted" style="margin-top:4px">Faturamento, atendimentos, comissões, serviços e dia a dia.</p>
+    <label class="field"><span>Período</span><select id="pPer"><optgroup label="Semana">${P.filter(p=>!p.month).map(opt).join('')}</optgroup><optgroup label="Mês">${P.filter(p=>p.month).map(opt).join('')}</optgroup></select></label>
+    <label class="field"><span>Barbeiro</span><select id="pBar"><option value="all">Todos (barbearia)</option>${T.barbers.map(b=>`<option value="${b.id}">${b.name}</option>`).join('')}</select></label>
+    <div class="prev" id="pPrev"></div><div class="ferr" id="pErr"></div>
+    <div class="grid2" style="margin-top:10px"><button class="btn ghost" data-a="closeModal">Fechar</button><button class="btn primary" data-a="reportPdf" id="pGo">Baixar PDF</button></div>`);
+  reportSync();
+}
+function reportSync(){
+  const p=periods().find(x=>x.id===$('#pPer').value), D=periodData(p.from,p.to,$('#pBar').value);
+  $('#pPrev').innerHTML=`<b>${p.title}</b><br><span class="muted">${D.ok} atendimentos · ${brl(D.rev)} em serviços · ${D.miss} faltas</span>`;
+}
+const loadScript = src => new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function imgData(url){try{const b=await (await fetch(url)).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}catch(e){return null}}
+async function buildPdf(p,bid){
+  await loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js');
+  await loadScript('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js');
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'pt',format:'a4'}), W=doc.internal.pageSize.getWidth(), M=40;
+  const one=bid&&bid!=='all', D=periodData(p.from,p.to,bid), bname=one?barber(bid).name:null;
+  const gold=[201,154,46], ink=[21,21,21], grey=[120,116,108];
+  const money=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+  // cabeçalho
+  doc.setFillColor(...ink); doc.rect(0,0,W,110,'F');
+  const logo=T.logo?await imgData(T.logo):null; let x0=M;
+  if(logo){doc.addImage(logo,'JPEG',M,25,60,60);x0=M+76}
+  doc.setTextColor(...gold); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text(T.name,x0,52);
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','normal'); doc.setFontSize(11);
+  doc.text(`Relatório ${p.month?'mensal':'semanal'}${bname?' · '+bname:''} · ${p.title}`,x0,72);
+  const now=new Date(); doc.setTextColor(190,190,190); doc.setFontSize(9);
+  doc.text(`${T.address} · ${T.city}   |   Gerado em ${now.toLocaleDateString('pt-BR')} às ${now.toTimeString().slice(0,5)}`,x0,90);
+  // indicadores
+  const st=stats(), clube=p.month?st.mrr:Math.round(st.mrr*7/30);
+  const K=[['Serviços',money(D.rev)],['Atendimentos',String(D.ok)],['Ticket médio',money(D.ticket)],['Faltas',`${D.miss} (${D.rows.length?Math.round(D.miss/D.rows.length*100):0}%)`]];
+  if(one) K.push(['Comissão (50%)',money(D.rev*.5)]); else K.push([p.month?'Clube (mês)':'Clube (semana)',money(clube)]);
+  let y=128; const bw=(W-2*M-(K.length-1)*8)/K.length;
+  K.forEach(([l,v],i)=>{const x=M+i*(bw+8); doc.setFillColor(246,245,241); doc.roundedRect(x,y,bw,58,8,8,'F');
+    doc.setTextColor(...grey); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.text(l.toUpperCase(),x+10,y+18);
+    doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.text(v,x+10,y+42)});
+  y+=76;
+  if(!one){doc.setFillColor(...gold); doc.roundedRect(M,y-14,W-2*M,26,6,6,'F'); doc.setTextColor(...ink); doc.setFont('helvetica','bold'); doc.setFontSize(11);
+    doc.text(`Faturamento total do período (serviços + Clube): ${money(D.rev+clube)}`,M+12,y+3); y+=30}
+  const tbl=(title,head,body,foot)=>{
+    if(y>700){doc.addPage();y=50}
+    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...ink); doc.text(title,M,y+10);
+    doc.autoTable({startY:y+18,head:[head],body,foot:foot?[foot]:undefined,showFoot:'lastPage',margin:{left:M,right:M,bottom:50},theme:'plain',
+      styles:{fontSize:9.5,cellPadding:5,textColor:ink},headStyles:{fillColor:ink,textColor:255,fontStyle:'bold'},
+      footStyles:{fillColor:[240,238,233],fontStyle:'bold',textColor:ink},alternateRowStyles:{fillColor:[250,249,246]},
+      didParseCell:d=>{d.cell.styles.halign=d.column.index?'right':'left'}});
+    y=doc.lastAutoTable.finalY+26};
+  const sum=k=>D.barbers.reduce((a,x)=>a+x[k],0);
+  if(!one) tbl('Por barbeiro',['Barbeiro','Atendimentos','Pelo Clube','Faltas','Produziu','Comissão (50%)'],
+    D.barbers.map(x=>[barber(x.k).name,x.n,x.plan,x.miss,money(x.rev),money(x.rev*.5)]),
+    ['Total',sum('n'),sum('plan'),sum('miss'),money(sum('rev')),money(sum('rev')*.5)]);
+  tbl('Por serviço',['Serviço','Quantidade','% dos atendimentos','Receita'],
+    D.services.filter(x=>x.n).map(x=>[svc(x.k).name,x.n,(D.ok?Math.round(x.n/D.ok*100):0)+'%',money(x.rev)]));
+  tbl('Dia a dia',['Dia','Atendimentos','Faturamento'],
+    D.perDay.filter(x=>!(p.month&&isClosed(x.d))).map(x=>{const d=toDate(x.d), off=isClosed(x.d), fut=x.d>p.to;return [`${DOWL[d.getDay()]}, ${d.getDate()}/${pad2(d.getMonth()+1)}`,off?'fechado':fut?'-':x.n,off||fut?'-':money(x.rev)]}),
+    ['Total',D.ok,money(D.rev)]);
+  const fixos=S.recur.filter(r=>r.on!==false&&(!one||r.barber===bid));
+  if(fixos.length) tbl('Clientes fixos ativos',['Cliente','Quando','Serviço','Barbeiro'],fixos.map(r=>[r.client,recurLabel(r),svcNames(r.services),barber(r.barber).name]));
+  const n=doc.internal.getNumberOfPages(), H=doc.internal.pageSize.getHeight();
+  for(let i=1;i<=n;i++){doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...grey);
+    doc.text('Atendimentos pelo Clube não entram em "Serviços" (já são pagos na assinatura). Comissão calculada sobre o que o barbeiro produziu.',M,H-30);
+    doc.text(`Cadeira · cadeira.app/${TID} · página ${i} de ${n}`,W-M,H-18,{align:'right'})}
+  doc.save(`relatorio-${TID}-${one?bid+'-':''}${p.file}.pdf`);
 }
 function lostClients(){
   return NAMES.slice(0,7).map(n=>{const h=hash(TID+n);return {n,days:32+h%50,svc:T.services[h%3].name,b:T.barbers[h%T.barbers.length],visits:3+h%14}}).sort((a,b)=>b.visits-a.visits);
@@ -963,16 +1182,20 @@ function oClients(){
 }
 function oFin(){
   const st=stats(), days=[...Array(7)].map((_,i)=>addDays(i-6));
-  const vals=days.map(d=>d.getDay()===0?0:Math.round((d.getDay()===6?1.6:d.getDay()===5?1.3:.9)*(TID==='mk'?720:880)*(.85+(hash(TID+ymd(d))%30)/100)));
-  const max=Math.max(...vals);
-  const com=T.barbers.map(b=>{const h=hash(TID+b.id);const cuts=60+h%45;const rev=Math.round(cuts*svc('combo').price*.72);return {b,cuts,rev,com:Math.round(rev*.5)}});
+  const vals=days.map(d=>dayData(ymd(d)).reduce((a,x)=>a+(x.st==='concluido'?x.price:0),0));
+  const max=Math.max(1,...vals);
+  const t=new Date(), M=periodData(ymd(new Date(t.getFullYear(),t.getMonth(),1)),ymd(t));
+  st.month=M.rev+st.mrr; st.ticket=Math.round(M.ticket);
+  const com=T.barbers.map(b=>{const x=M.barbers.find(y=>y.k===b.id)||{n:0,rev:0};return {b,cuts:x.n,rev:x.rev,com:Math.round(x.rev*.5)}});
   return `
-  <div class="card kpi dark c3"><span class="muted small">Faturamento do mês</span><div class="v">${brl(st.month)}</div><div class="d up">▲ 12% vs. mês passado</div></div>
+  <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 class="h2">Relatórios</h2><p class="small muted">Semana ou mês em PDF, geral ou por barbeiro. Pronto para mandar no WhatsApp ou para o contador.</p></div>
+    <button class="btn primary sm" data-a="reportOpen">${ic('chart')} Baixar relatório em PDF</button></div>
+  <div class="card kpi dark c3"><span class="muted small">Faturamento do mês</span><div class="v">${brl(st.month)}</div><div class="d muted">serviços + Clube até hoje</div></div>
   <div class="card kpi c3"><span class="muted small">Receita recorrente (Clube)</span><div class="v">${brl(st.mrr)}</div><div class="d muted">${st.subs} assinantes · Pix Automático</div></div>
   <div class="card kpi c3"><span class="muted small">Ticket médio</span><div class="v">${brl(st.ticket)}</div><div class="d up">▲ ${brl(6)} com serviços adicionais</div></div>
   <div class="card kpi c3"><span class="muted small">Comissões a pagar</span><div class="v">${brl(com.reduce((a,c)=>a+c.com,0))}</div><div class="d muted">fechamento dia 5</div></div>
   <div class="card c6"><h2 class="h2">Últimos 7 dias</h2><div class="bars">${vals.map((v,i)=>`<div><small>${v?brl(v).replace('R$ ',''):''}</small><i class="${v===max?'hi':''}" style="height:${v/max*100}%"></i><small>${DOW[days[i].getDay()]}</small></div>`).join('')}</div></div>
-  <div class="card c6"><h2 class="h2">Comissão por barbeiro</h2><p class="small muted">50% sobre serviços · calculado automaticamente</p>
+  <div class="card c6"><h2 class="h2">Comissão por barbeiro</h2><p class="small muted">50% sobre serviços · mês até hoje</p>
     <table><tr><th>Barbeiro</th><th>Atend.</th><th>Produziu</th><th>Comissão</th></tr>
     ${com.map(c=>`<tr><td><span style="color:${c.b.c}">●</span> <b>${c.b.name}</b></td><td>${c.cuts}</td><td>${brl(c.rev)}</td><td><b>${brl(c.com)}</b></td></tr>`).join('')}</table></div>`;
 }
@@ -1176,13 +1399,45 @@ const A={
     finishOwnerAuth(); push('Conta criada! 🎉',`Seu link de agendamento: cadeira.app/${slug}. Teste grátis por 14 dias.`);
   },
   ownerLogout(){S.owner=null;save();OA={tab:'entrar',err:'',pw:false,f:{}};go('entry')},
+  recurNew(){recurForm()},
+  recurEdit(id){recurForm(S.recur.find(r=>r.id===id))},
+  recurSave(){
+    const r=recurRead(); if(!r.client){$('#rErr').textContent='Informe o nome do cliente.';$('#rName').focus();return}
+    const p=recurProblem(r); if(p){$('#rErr').textContent=p;return}
+    const isNew=!r.id; if(isNew) r.id='r'+Date.now().toString(36);
+    r.start=nextStart(r); r.on=r.on!==false;
+    S.recur=[...S.recur.filter(x=>x.id!==r.id),r]; save(); closeModal(); RF=null; render();
+    push(isNew?'Cliente fixo criado':'Cliente fixo atualizado',`${r.client.split(' ')[0]}: ${recurLabel(r).toLowerCase()}. Primeira vez em ${dShort(r.start)}.${r.phone?' Confirmação enviada no WhatsApp do cliente.':''}`);
+  },
+  recurPause(id){const r=S.recur.find(x=>x.id===id); if(!r) return;
+    if(r.on===false){const p=recurProblem({...r,on:true}); if(p){push('Não deu para retomar',p);return} r.on=true; r.start=nextStart(r)} else r.on=false;
+    save(); render()},
+  recurDel(id){const r=S.recur.find(x=>x.id===id); if(!r) return;
+    modal(`<h2 class="h2">Remover ${esc(r.client)}?</h2><p class="small muted" style="margin-top:6px">${recurLabel(r)}. Os próximos horários voltam a ficar livres para agendamento.</p>
+      <div class="grid2" style="margin-top:18px"><button class="btn ghost" data-a="closeModal">Manter</button><button class="btn primary" data-a="recurDelOk" data-v="${r.id}" style="background:var(--bad)">Remover</button></div>`)},
+  recurDelOk(id){S.recur=S.recur.filter(x=>x.id!==id); save(); render(); push('Cliente fixo removido','Os horários foram liberados na agenda.')},
+  toggleBreak(bid){const b=S.breaks[bid]||{on:false,from:720,to:780}; b.on=!b.on; S.breaks[bid]=b; save(); render()},
+  reportOpen(){reportForm()},
+  async reportPdf(){
+    const p=periods().find(x=>x.id===$('#pPer').value), bid=$('#pBar').value, btn=$('#pGo');
+    btn.disabled=true; btn.textContent='Gerando…'; $('#pErr').textContent='';
+    try{await buildPdf(p,bid); closeModal(); push('Relatório pronto',`PDF de ${p.title.toLowerCase()} baixado.`)}
+    catch(e){console.error(e); $('#pErr').textContent='Não consegui gerar o PDF. Confira a internet e tente de novo.'; btn.disabled=false; btn.textContent='Baixar PDF'}
+  },
   resetDemo(){localStorage.removeItem(KEY);S=fresh();applyTheme();B=null;SD=null;go('entry')},
 };
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.brk){const b=S.breaks[t.dataset.brk]; b[t.dataset.k]=+t.value; if(b.to<=b.from) b.to=b.from+60; save(); render(); return}
+  if(t.closest('.sheet')&&/^r(Barber|Svc|Dow|Time|Every)$/.test(t.id)) recurSync();
+  if(t.id==='pPer'||t.id==='pBar') reportSync();
+});
+document.addEventListener('input',e=>{if(e.target.id==='rPhone') e.target.value=maskPhone(e.target.value)});
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]'); if(!el) return;
   if(el.classList.contains('ov') && e.target.closest('.sheet')) return;
   const fn=A[el.dataset.a]; if(!fn) return;
-  if(el.closest('.sheet') && !['closeModal','paid','copyPix','winSend','doCancel','sendLate'].includes(el.dataset.a)) closeModal();
+  if(el.closest('.sheet') && !['closeModal','paid','copyPix','winSend','doCancel','sendLate','recurSave','reportPdf'].includes(el.dataset.a)) closeModal();
   fn(el.dataset.v, el);
 });
 
